@@ -16,7 +16,7 @@ flag, profile or script can produce a build that draws from sample data.
 | **Confirmation page**, Vercel `fuel-factor` | Where the sign-up email lands. Static, one file |
 | **Supabase** `nprvrlpkdrgckzceyryc` | 27 migrations, every one in the repo (the check-in, the reflection and the fact of the day applied 28 November); all four weeks, badges, the food database; the pitch's demo squad, Jakarta Youth Football (see `supabase/README.md`) |
 
-Both phone channels were last published on **28 November 2026 from `3258180`
+Both phone channels were last published on **2 December 2026 from `a33c1ed`
 on `main`**: everything up to 25 November plus the language and theme
 switches, Learn week by week (one-card lessons, the fact of the day, this
 week's advice first), the Sunday check-in (steps 23 to 25 in
@@ -27,13 +27,13 @@ part a day, and the app closing daily logging after day 28** (step 27),
 and **the friendlier Today: the 💡 fun fact with the mascot, the always-on
 check-in line, and the shorter scroll** (step 28), then **the quieter
 facts, the printed fact card, the weekly mini quiz and its badges** (steps
-29-30).
+29-30), and **the meal templates** (step 31).
 Checked: all four channel/platform pairs serve these update ids.
 
 | Channel | Update group | Previous group, to roll back to |
 |---|---|---|
-| `preview` | `172fc36a-ef20-408d-8824-7c4ff2ccd1e6` | `a7e1db4e-16be-41c0-9bd4-2eb767ce67f1`, then `60d0866a-72b0-4071-8cd5-3c8920c15f58` |
-| `share` | `ccb081dc-48f7-4348-8fdf-c832a29b8e7e` | `b74377cd-5986-4e10-a1d5-369e1c08ae2b`, then `cc241309-153d-4e6a-9cbd-92904172577c` |
+| `preview` | `8cce438a-c2ca-4267-a209-07a577aba9ae` | `172fc36a-ef20-408d-8824-7c4ff2ccd1e6`, then `a7e1db4e-16be-41c0-9bd4-2eb767ce67f1` |
+| `share` | `526370c1-3870-411f-87c0-c64b06fc6d9c` | `ccb081dc-48f7-4348-8fdf-c832a29b8e7e`, then `b74377cd-5986-4e10-a1d5-369e1c08ae2b` |
 
 The web app and the self-hosted Expo Go route follow `main` on Vercel, so
 they carry the same code.
