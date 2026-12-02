@@ -47,12 +47,24 @@ async function pickDate(testID: string, iso: string) {
   // The grid opens on the chosen date's month, or today's. Walk either way.
   for (let i = 0; i < 24 && screen.queryByTestId(target) === null; i += 1) {
     const shown = screen.getByTestId(`${testID}-month`);
-    const forward = shown.props.children.join('') < monthLabel(iso);
+    // Compare as dates: "December" sorts before "November" as text.
+    const forward = monthIndex(shown.props.children.join('')) < monthIndex(monthLabel(iso));
     await fireEvent.press(
       screen.getByTestId(forward ? `${testID}-next-month` : `${testID}-prev-month`)
     );
   }
   await fireEvent.press(screen.getByTestId(target));
+}
+
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+/** "November 2026" -> 2026 * 12 + 10, so months compare in calendar order. */
+function monthIndex(label: string): number {
+  const [month, year] = label.split(' ');
+  return Number(year) * 12 + MONTHS.indexOf(month);
 }
 
 function monthLabel(iso: string): string {

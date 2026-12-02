@@ -261,6 +261,19 @@ export type Database = {
         Update: { id?: string; participant_id?: string; week?: number; answers?: number[]; score?: number; total?: number; created_at?: string; updated_at?: string };
         Relationships: [{ foreignKeyName: 'quiz_results_participant_id_fkey'; columns: ['participant_id']; isOneToOne: false; referencedRelation: 'participants'; referencedColumns: ['id'] }];
       };
+      meal_templates: {
+        // App tier. The programme's general meal templates; not personalised.
+        Row: { code: string; position: number; title: string; title_id: string | null; intro: string | null; intro_id: string | null; source: string; reviewed_by: string | null; created_at: string };
+        Insert: { code: string; position: number; title: string; title_id?: string | null; intro?: string | null; intro_id?: string | null; source: string; reviewed_by?: string | null; created_at?: string };
+        Update: { code?: string; position?: number; title?: string; title_id?: string | null; intro?: string | null; intro_id?: string | null; source?: string; reviewed_by?: string | null; created_at?: string };
+        Relationships: [];
+      };
+      meal_template_steps: {
+        Row: { template_code: string; position: number; time_label: string | null; time_label_id: string | null; heading: string | null; heading_id: string | null; detail: string; detail_id: string | null };
+        Insert: { template_code: string; position: number; time_label?: string | null; time_label_id?: string | null; heading?: string | null; heading_id?: string | null; detail: string; detail_id?: string | null };
+        Update: { template_code?: string; position?: number; time_label?: string | null; time_label_id?: string | null; heading?: string | null; heading_id?: string | null; detail?: string; detail_id?: string | null };
+        Relationships: [{ foreignKeyName: 'meal_template_steps_template_code_fkey'; columns: ['template_code']; isOneToOne: false; referencedRelation: 'meal_templates'; referencedColumns: ['code'] }];
+      };
       checkin_questions: {
         Row: {
           week_number: number;

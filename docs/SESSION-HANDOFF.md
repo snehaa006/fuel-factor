@@ -952,7 +952,27 @@ fact too long to read in a few seconds. The app's wording; unreviewed.
   Full Marks (7/7), Top of the Class (7/7 on all four). The result screen
   shows a gold "NEW BADGE" card for each one that attempt earned.
 
-All on the live project. **1453 tests pass.**
+All on the live project.
+
+**Step 31** — Meal templates (2 December). Sofia, asked whether the app
+should carry diet plans (28 November): "Yes, including it would be ideal.
+The week four has meal templates included. It isn't personalised. As that
+isn't scalable without a dietitian/nutritionist." So `/meals` (in the menu,
+and a card at the top of Learn) carries the programme's general templates,
+the same for everyone, in its own words: the **game-day plan** (week 4
+slide, all five steps), **around training** (week 1 slide), **a day of
+protein** (the ~120 g example day from the week 4 guide, section 3) and
+**before bed** (week 3 slide), under the rule the first two weeks taught --
+a carb and a protein at every meal. Migration `20261202000001`, seed `0024`;
+`meal-templates-seed.test.ts` holds every slide-sourced line word for word
+to the lesson seeds. Bahasa is the app's, unreviewed. Sofia's message
+mentions a separate "game day guide" sent to the group, which is not in the
+Drive folder: if it has more templates, they are rows to add.
+
+Also fixed: `coach-team.test.tsx` picked the calendar's direction by
+comparing month names as text, which broke once today was in December.
+
+**1463 tests pass.**
 
 **1401 tests pass.**
 

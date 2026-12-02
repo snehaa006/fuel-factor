@@ -156,6 +156,8 @@ export const en = {
     teamAndCodesDetail: 'The join code to hand out, and day one of the four weeks.',
     coachAssessmentsDetail: 'Week 0 and Week 4 measures.',
     export: 'Export data',
+    meals: 'Meal templates',
+    mealsDetail: 'Game day, around training, before bed.',
     exportDetail: 'The squad’s rows as CSV, one file per tracker tab.',
   },
 
@@ -1021,6 +1023,23 @@ export const en = {
     newBadge: 'NEW BADGE',
     seeBadges: 'See all badges',
     stars: (score: number, total: number) => `${score} of ${total} right`,
+  },
+
+  /** The programme's general meal templates (Sofia: "It isn't personalised"). */
+  meals: {
+    title: 'Meal templates',
+    lead: 'The programme’s templates, the same for every athlete. Not a personal plan: that needs a dietitian.',
+    rule: 'EVERY MEAL',
+    from: (source: string) => `From the ${source}`,
+    sources: {
+      'week-1-slides': 'week 1 slides',
+      'week-3-slides': 'week 3 slides',
+      'week-4-slides': 'week 4 slides',
+      'week-4-guide': 'week 4 guide',
+    } as Record<string, string>,
+    cardTitle: 'Meal templates',
+    cardBody: 'Game day, around training, a day of protein, before bed.',
+    cardCta: 'Open →',
   },
 };
 

@@ -160,6 +160,8 @@ export const id: Strings = {
     teamAndCodesDetail: 'Kode gabung untuk dibagikan, dan hari pertama dari empat minggu.',
     coachAssessmentsDetail: 'Pengukuran minggu 0 dan minggu 4.',
     export: 'Ekspor data',
+    meals: 'Contoh menu',
+    mealsDetail: 'Hari pertandingan, sekitar latihan, sebelum tidur.',
     exportDetail: 'Data tim sebagai CSV, satu file per tab tracker.',
   },
 
@@ -1115,5 +1117,21 @@ export const id: Strings = {
     newBadge: 'LENCANA BARU',
     seeBadges: 'Lihat semua lencana',
     stars: (score: number, total: number) => `${score} dari ${total} benar`,
+  },
+
+  meals: {
+    title: 'Contoh menu',
+    lead: 'Contoh menu dari program, sama untuk setiap atlet. Bukan rencana pribadi: itu perlu ahli gizi.',
+    rule: 'SETIAP MAKAN',
+    from: (source: string) => `Dari ${source}`,
+    sources: {
+      'week-1-slides': 'slide minggu 1',
+      'week-3-slides': 'slide minggu 3',
+      'week-4-slides': 'slide minggu 4',
+      'week-4-guide': 'panduan minggu 4',
+    },
+    cardTitle: 'Contoh menu',
+    cardBody: 'Hari pertandingan, sekitar latihan, protein sepanjang hari, sebelum tidur.',
+    cardCta: 'Buka →',
   },
 };

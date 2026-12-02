@@ -91,6 +91,30 @@ export default function Learn() {
           />
         </View>
 
+        {/* The programme's meal templates: general, the same for everyone. */}
+        <Pressable
+          onPress={() => router.push('/meals')}
+          accessibilityRole="button"
+          testID="learn-meals"
+          style={({ pressed }) => ({
+            marginTop: spacing['space-4'],
+            backgroundColor: pressed ? colors['pisang-tint'] : colors['surface-raised'],
+            borderColor: colors.pisang,
+            borderWidth: 1.5,
+            borderRadius: 16,
+            padding: spacing['space-4'],
+            gap: 2,
+          })}
+        >
+          <Text style={[typography.label, { color: colors['pisang-deep'] }]}>
+            {t.meals.cardTitle.toUpperCase()}
+          </Text>
+          <Text style={[typography['body-m'], { color: colors.ink }]}>{t.meals.cardBody}</Text>
+          <Text style={[typography.label, { color: colors['air-deep'], marginTop: spacing['space-2'] }]}>
+            {t.meals.cardCta}
+          </Text>
+        </Pressable>
+
         <View style={{ marginTop: spacing['space-6'], gap: spacing['space-3'] }}>
           {ordered(state.weeks, programmeState).map(({ week, access }) => {
             const open = week.unlocked && canRead(access);

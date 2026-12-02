@@ -70,6 +70,12 @@ export function AppSidebar({
           { key: 'recall', label: m.recall, onPress: () => router.push('/recall') },
           { key: 'learn', label: m.learn, onPress: () => router.push('/learn') },
           {
+            key: 'meals',
+            label: m.meals,
+            detail: m.mealsDetail,
+            onPress: () => router.push('/meals'),
+          },
+          {
             key: 'gaps',
             label: m.gaps,
             detail: m.gapsDetail,
