@@ -233,3 +233,105 @@ describe('the coach dashboard', () => {
     expect(screen.getByText('permission denied')).toBeTruthy();
   });
 });
+
+/**
+ * The clinical safeguards and the guardian consent, on the coach's screen
+ * (4 December 2026): two flags only the coach sees, whose parent signed, and
+ * who withdrew.
+ */
+describe('what only the coach sees', () => {
+  const theo = DEMO_COACH_VIEW.athletes.find((a) => a.participantId === 'p-theo')!;
+  const jacob = DEMO_COACH_VIEW.athletes.find((a) => a.participantId === 'p-jacob')!;
+
+  const withFlags = () =>
+    ready({
+      athletes: [
+        jacob,
+        {
+          ...theo,
+          flags: [
+            { code: 'low_intake', days: 2, latest: '2026-11-30', detail: '' },
+            { code: 'low_energy', days: 3, latest: '2026-12-01', detail: '' },
+          ],
+        },
+      ],
+    });
+
+  it('flags under ~1,200 kcal with the figure and the days, and says the athlete never sees it', async () => {
+    mockUseCoach.mockReturnValue(withFlags());
+    await render(<Coach />);
+    expect(screen.getByTestId('athlete-p-theo-flag-low_intake')).toHaveTextContent(/LOW LOGGED INTAKE/);
+    expect(screen.getByTestId('athlete-p-theo-flag-low_intake')).toHaveTextContent(
+      /Under ~1,200 kcal logged on 2 complete days/
+    );
+    expect(screen.getByTestId('athlete-p-theo-flag-low_intake')).toHaveTextContent(/never shown this/);
+  });
+
+  it('alerts the coach to consult a dietitian after three low-energy days', async () => {
+    mockUseCoach.mockReturnValue(withFlags());
+    await render(<Coach />);
+    expect(screen.getByTestId('athlete-p-theo-flag-low_energy')).toHaveTextContent(
+      /CONSULT A DIETITIAN/
+    );
+  });
+
+  it('names every flagged athlete at the top, and says flags are the coach’s alone', async () => {
+    mockUseCoach.mockReturnValue(withFlags());
+    await render(<Coach />);
+    expect(screen.getByTestId('coach-needs-attention')).toHaveTextContent(/Athletes never see them/);
+    expect(screen.getByTestId('coach-needs-attention-p-theo')).toBeTruthy();
+    expect(screen.queryByTestId('coach-needs-attention-p-jacob')).toBeNull();
+  });
+
+  it('shows no attention box when nobody is flagged', async () => {
+    mockUseCoach.mockReturnValue(ready({ athletes: [jacob] }));
+    await render(<Coach />);
+    expect(screen.queryByTestId('coach-needs-attention')).toBeNull();
+  });
+
+  it('shows whose parent signed, and how to reach them', async () => {
+    mockUseCoach.mockReturnValue(
+      ready({
+        athletes: [
+          {
+            ...jacob,
+            consent: {
+              kind: 'given',
+              record: {
+                participantId: 'p-jacob',
+                athleteName: jacob.name,
+                guardianName: 'Parent Example',
+                relationship: 'father',
+                guardianContact: '0812 0000 0000',
+                signedAt: '2026-12-04T09:00:00Z',
+                withdrawnAt: null,
+                supersededAt: null,
+              },
+            },
+          },
+        ],
+      })
+    );
+    await render(<Coach />);
+    expect(screen.getByTestId('athlete-p-jacob-consent')).toHaveTextContent(/Parent Example/);
+    expect(screen.getByTestId('athlete-p-jacob-consent')).toHaveTextContent(/0812 0000 0000/);
+  });
+
+  it('says when no parent has signed in the app yet', async () => {
+    await render(<Coach />);
+    expect(screen.getByTestId('athlete-p-jacob-consent-missing')).toBeTruthy();
+  });
+
+  it('lists an athlete whose parent withdrew by name and date, and nothing else', async () => {
+    mockUseCoach.mockReturnValue(
+      ready({
+        athletes: [jacob],
+        withdrawn: [{ participantId: 'p-gone', name: 'Withdrawn Athlete', withdrawnAt: '2026-12-05T10:00:00Z' }],
+      })
+    );
+    await render(<Coach />);
+    expect(screen.getByTestId('withdrawn-p-gone')).toHaveTextContent(/Withdrawn Athlete/);
+    expect(screen.queryByTestId('athlete-p-gone')).toBeNull();
+  });
+});
+

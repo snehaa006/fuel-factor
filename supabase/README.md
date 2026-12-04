@@ -238,6 +238,7 @@ schema, and ran after them.
 | `0015_week3_week4_advice.sql` | 3 advice rules, every message copied from 0013 and 0014: the week 3 pre-sleep snack and the deck's "3–4: drink more today", and the week 4 top-up snack the hour before a session. Unreviewed, like every rule |
 | `0016_checkin_questions.sql` | Each week's behaviour question for the Sunday check-in. Week 2 verbatim from the week 3 message, week 3 from its challenge slide; weeks 1 and 4 worded from the answers the tracker holds for them (`source = 'tracker-answers'`). None reviewed |
 | `0017_demo_squad_weekly_logs.sql` | The WEEKLY LOG tab's 12 rows for the demo squad's Jeongho, Theo and Jacob, verbatim from the tracker (26 November) |
+| `0025_add_framed_advice.sql` | The clinical safeguards' "add more of X, never you ate too little": rewrites `no_carbs_in_slot`, `urine_five_or_worse` and `no_protein_breakfast` (English and Bahasa) to lead with what to add. `0002`, `0010` and `0018` carry the same wording for a fresh project. Still unreviewed. **Not on the live project yet** (4 December) |
 | `0024_meal_templates.sql` | The programme's general meal templates (not personalised, per Sofia): game day, around training, a day of protein, before bed; 15 steps, English and Bahasa. **On the live project** (2 December) |
 | `0023_quiz_badges.sql` | Four mini quiz badges: Quick Learner, Four Quizzes, Full Marks, Top of the Class. **On the live project** (28 November) |
 | `0022_weekly_quiz.sql` | The mini quiz: one question per day's fun fact, 28 in all, three options each, English and Bahasa; every right answer is its fact's own. **On the live project** (28 November) |
@@ -246,7 +247,15 @@ schema, and ran after them.
 | `0019_daily_facts.sql` | The fact of the day: 7 per week, one per day, in each week's lesson order, in the lesson's own figures (checked by `daily-facts-seed.test.ts`), with Bahasa. Unreviewed. **On the live project** (28 November) |
 | `0018_advice_bahasa.sql` | Bahasa Indonesia for the 12 advice cards (`message_id`), the app's translation, unreviewed. **On the live project** (27 November) |
 
-**Every migration and every seed here is on the live project.** The
+**Not yet on the live project (4 December 2026):** migration
+`20261204000001_guardian_consent` and seed `0025`. Apply the migration
+*before* publishing the app that asks for the guardian consent, and know
+that once it is applied, an older copy of the app can no longer link a new
+athlete: the database refuses `claim_participant` and `join_team` without a
+parent or guardian's consent on record, which an older app has no way to
+give. Athletes already linked are not affected by the migration itself.
+
+**Every other migration and seed here is on the live project.** The
 check-in's and the reflection's -- `20261127000001_weekly_logs`,
 `20261127000002_checkin_questions`, `20261127000003_programme_reflections`
 and seeds `0016`, `0017` -- and the fact of the day's
@@ -430,6 +439,53 @@ read as theft. Claiming a second athlete releases the first.
 `participant_profiles.user_id` has no insert or update policy, so claiming goes
 through that function and nowhere else — nobody can point a profile at
 themselves with a direct PATCH.
+
+### A parent or guardian's consent (UU PDP 2022)
+
+Added 4 December 2026, migration `20261204000001_guardian_consent`. Every
+athlete in the pilot is under 18, and Indonesia's Personal Data Protection
+Law (UU No. 27 Tahun 2022) treats health data -- food, hydration, energy,
+body measurements -- and children's data as specific personal data, which a
+parent or guardian consents to. The athlete-ticked box was not that.
+
+- **`guardian_consents`** (app tier, never exported): one row per consent a
+  parent or guardian gives on the athlete's phone -- their name, relationship
+  (mother, father, legal guardian), a phone number or email, the name typed
+  again as a signature (a check constraint holds it to the name), the notice
+  shown word for word with its version and language, the four statements
+  ticked, and when. Withdrawal is `withdrawn_at`, never a delete; signing
+  again sets `superseded_at` on the old row. One live row per account.
+- **Written only through two functions.** `record_guardian_consent(...)`
+  refuses no session, a coach account, any of the four statements missing
+  (`is_guardian`, `collection`, `cross_border`, `education`), a signature
+  that is not the guardian's name, or an empty notice.
+  `withdraw_guardian_consent()` stamps the live row. No insert, update or
+  delete policy exists; anon has nothing.
+- **Enforced at linking.** A trigger on `participant_profiles` refuses to set
+  `user_id` from a signed-in session unless that account has a live consent,
+  so `claim_participant` and `join_team` -- the only two ways a phone becomes
+  an athlete -- both need it, without either being rewritten. The SQL editor
+  (no `auth.uid()`) is not checked: linking by hand there is the research
+  team's, under the paper form.
+- **Withdrawal takes the coach's access away everywhere.**
+  `private.coaches_participant` now answers no for an athlete whose consent
+  is withdrawn with nothing signed since, and every coach read policy and the
+  export go through it. The coach can still read the consent rows, so the
+  dashboard names who withdrew rather than letting them vanish. The athlete's
+  own access is untouched.
+- **Not enforced in the database yet:** an athlete with no live consent --
+  linked before this under the paper form, or whose parent withdrew -- can
+  still write rows. The app stops both at the consent screen; the database
+  does not. Those linked under the paper form show on the coach's dashboard
+  as "not signed in the app yet". Blocking their writes is one more condition
+  on the write policies, held back so nobody's logging stops before a parent
+  has had the chance to sign.
+
+**Where the data is.** The Supabase project is in **Singapore** (AWS
+`ap-southeast-1`): database, auth and the private `challenge-photos` bucket.
+That is outside Indonesia, so the notice says so and asks for it as its own
+statement (`cross_border`). The web app's static files are on Vercel; no
+analytics or other processor receives athlete data.
 
 ### consent_ack_at is not consent_signed
 

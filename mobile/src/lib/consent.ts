@@ -44,9 +44,10 @@ export const CONSENT_WHAT_IT_IS = en.consent.whatItIs;
 
 export const CONSENT_WHAT_IT_IS_NOT = en.consent.whatItIsNot;
 
-/**
- * The box an athlete ticks, once, on `/welcome`. It lands in `consent_ack_at`
- * (app tier), never in `participants.consent_signed`, which means the paper
- * form and is the research team's to record.
+/*
+ * Until 4 December 2026 there was also a box the athlete ticked here ("I am
+ * under 18 and my parent or guardian has agreed"). A parent or guardian now
+ * reads the notice and signs in the app instead (`lib/guardian-consent.ts`);
+ * `consent_ack_at` is still set when the athlete is linked, and now means
+ * that a signed consent was on record when they were.
  */
-export const CONSENT_CHECKBOX = en.consent.checkbox;

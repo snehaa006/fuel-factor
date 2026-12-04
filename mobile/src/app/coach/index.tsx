@@ -13,7 +13,15 @@ import { useAccount } from '@/lib/use-account';
 import { useCoach } from '@/lib/use-coach';
 import { useStrings } from '@/i18n';
 import { useTheme } from '@/theme';
-import { DEHYDRATED_AT, UNDER_FUELLING_DAYS, type CoachAthlete } from '@/lib/coach';
+import {
+  DEHYDRATED_AT,
+  LOW_INTAKE_KCAL,
+  UNDER_FUELLING_DAYS,
+  type CoachAthlete,
+  type Flag,
+  type WithdrawnAthlete,
+} from '@/lib/coach';
+import type { Strings } from '@/i18n/en';
 
 /**
  * The coach's home.
@@ -31,6 +39,18 @@ import { DEHYDRATED_AT, UNDER_FUELLING_DAYS, type CoachAthlete } from '@/lib/coa
  * Both flags quote the threshold they fired on, so a coach can check the app
  * rather than take its word, and neither is a diagnosis -- "three recorded
  * days below the band" is an observation about logs.
+ *
+ * Since 4 December two more, from the clinical safeguards: logged intake
+ * under ~1,200 kcal, and three check-ins running with energy in the lowest
+ * band, which asks the coach to consult a dietitian. **Both are this screen's
+ * alone** -- the athlete is never shown either -- and any athlete with a flag
+ * is named at the top under *Needs attention*, so a coach does not have to
+ * scroll a squad to find them.
+ *
+ * Each card also says whose parent or guardian consented and how to reach
+ * them, or that nobody has yet. An athlete whose parent withdrew consent is
+ * gone from the roster -- the database stops showing a coach their rows --
+ * and is named once, at the foot, so the coach knows why.
  *
  * ## Who gets in
  *
@@ -239,6 +259,8 @@ function CoachDashboard() {
             : t.coach.loggedToday(view.loggedToday, view.athletes.length, view.windowDays)}
         </Text>
 
+        <NeedsAttention athletes={view.athletes} />
+
         <View style={{ marginTop: spacing['space-6'], gap: spacing['space-3'] }}>
           {view.athletes.length === 0 ? (
             <Text testID="coach-empty" style={[typography['body-m'], { color: colors['ink-muted'] }]}>
@@ -250,6 +272,10 @@ function CoachDashboard() {
             ))
           )}
         </View>
+
+        {(view.withdrawn ?? []).map((w) => (
+          <WithdrawnCard key={w.participantId} athlete={w} />
+        ))}
 
         {/* The code a coach pastes into the squad's group chat, one tap from
             the screen they actually open, rather than a long-press away on
@@ -331,18 +357,12 @@ function AthleteCard({ athlete }: { athlete: CoachAthlete }) {
             gap: 2,
           }}
         >
-          <Text style={[typography.label, { color: colors['cabai-deep'] }]}>
-            {flag.code === 'under_fuelling' ? t.coach.flagUnder : t.coach.flagHydration}
-          </Text>
-          <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>
-            {flag.code === 'under_fuelling'
-              ? t.coach.flagUnderDetail(UNDER_FUELLING_DAYS)
-              : flag.reading !== undefined
-                ? t.coach.flagDehydratedDetail(flag.reading, DEHYDRATED_AT)
-                : flag.detail}
-          </Text>
+          <Text style={[typography.label, { color: colors['cabai-deep'] }]}>{flagTitle(flag, t)}</Text>
+          <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>{flagDetail(flag, t)}</Text>
         </View>
       ))}
+
+      <ConsentLine athlete={athlete} />
 
       {/* The days behind the count: intake against the programme's targets,
           as bar charts, the same ones the athlete sees. */}
@@ -357,6 +377,139 @@ function AthleteCard({ athlete }: { athlete: CoachAthlete }) {
           }
         />
       </View>
+    </View>
+  );
+}
+
+function flagTitle(flag: Flag, t: Strings): string {
+  switch (flag.code) {
+    case 'under_fuelling':
+      return t.coach.flagUnder;
+    case 'dehydrated':
+      return t.coach.flagHydration;
+    case 'low_intake':
+      return t.coach.flagLowIntake;
+    case 'low_energy':
+      return t.coach.flagLowEnergy;
+  }
+}
+
+function flagDetail(flag: Flag, t: Strings): string {
+  switch (flag.code) {
+    case 'under_fuelling':
+      return t.coach.flagUnderDetail(UNDER_FUELLING_DAYS);
+    case 'dehydrated':
+      return flag.reading !== undefined ? t.coach.flagDehydratedDetail(flag.reading, DEHYDRATED_AT) : flag.detail;
+    case 'low_intake':
+      return t.coach.flagLowIntakeDetail(
+        flag.days ?? 1,
+        LOW_INTAKE_KCAL.toLocaleString('en-US'),
+        flag.latest ? longDate(flag.latest, t) : ''
+      );
+    case 'low_energy':
+      return t.coach.flagLowEnergyDetail(flag.days ?? 0);
+  }
+}
+
+/**
+ * Every athlete with a flag, named at the top of the dashboard.
+ *
+ * Alphabetical like the roster, never ranked. Says out loud that the flags
+ * are the coach's alone.
+ */
+function NeedsAttention({ athletes }: { athletes: CoachAthlete[] }) {
+  const { colors, radius, spacing, typography } = useTheme();
+  const t = useStrings();
+  const flagged = athletes.filter((a) => a.flags.length > 0);
+  if (flagged.length === 0) return null;
+
+  return (
+    <View
+      testID="coach-needs-attention"
+      style={{
+        marginTop: spacing['space-4'],
+        backgroundColor: colors['cabai-tint'],
+        borderRadius: radius['radius-lg'],
+        padding: spacing['space-4'],
+        gap: spacing['space-2'],
+      }}
+    >
+      <Text style={[typography.label, { color: colors['cabai-deep'] }]}>{t.coach.needsAttentionCaps}</Text>
+      {flagged.map((a) => (
+        <Text
+          key={a.participantId}
+          testID={`coach-needs-attention-${a.participantId}`}
+          style={[typography['body-m'], { color: colors.ink }]}
+        >
+          {a.name}: {a.flags.map((f) => flagTitle(f, t)).join(' · ')}
+        </Text>
+      ))}
+      <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>{t.coach.flagsPrivate}</Text>
+    </View>
+  );
+}
+
+/** Whose parent or guardian consented, and how to reach them; or that nobody has yet. */
+function ConsentLine({ athlete }: { athlete: CoachAthlete }) {
+  const { colors, radius, spacing, typography } = useTheme();
+  const t = useStrings();
+  const consent = athlete.consent ?? { kind: 'missing' as const };
+
+  if (consent.kind === 'given') {
+    const r = consent.record;
+    return (
+      <Text
+        testID={`athlete-${athlete.participantId}-consent`}
+        style={[typography['body-s'], { color: colors['ink-muted'] }]}
+      >
+        {t.coach.consentGiven(
+          r.guardianName,
+          t.guardian.relationships[r.relationship],
+          longDate(r.signedAt.slice(0, 10), t),
+          r.guardianContact
+        )}
+      </Text>
+    );
+  }
+
+  // Withdrawn athletes never reach here: their rows are no longer the
+  // coach's to read, so they are listed by `WithdrawnCard` instead.
+  return (
+    <View
+      testID={`athlete-${athlete.participantId}-consent-missing`}
+      style={{
+        backgroundColor: colors['surface-sunken'],
+        borderRadius: radius['radius-md'],
+        padding: spacing['space-3'],
+        gap: 2,
+      }}
+    >
+      <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.coach.consentMissingCaps}</Text>
+      <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>{t.coach.consentMissing}</Text>
+    </View>
+  );
+}
+
+/** An athlete whose parent withdrew consent: a name and a date, nothing else. */
+function WithdrawnCard({ athlete }: { athlete: WithdrawnAthlete }) {
+  const { colors, radius, spacing, typography } = useTheme();
+  const t = useStrings();
+  return (
+    <View
+      testID={`withdrawn-${athlete.participantId}`}
+      style={{
+        marginTop: spacing['space-3'],
+        backgroundColor: colors['surface-raised'],
+        borderRadius: radius['radius-lg'],
+        padding: spacing['space-4'],
+        gap: spacing['space-1'],
+      }}
+    >
+      <Text style={[typography['heading-m'], { color: colors['ink-muted'] }]}>{athlete.name}</Text>
+      <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.coach.consentWithdrawnCaps}</Text>
+      <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>
+        {t.coach.consentWithdrawn(longDate(athlete.withdrawnAt.slice(0, 10), t))}
+      </Text>
     </View>
   );
 }

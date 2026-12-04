@@ -10,6 +10,7 @@ import { DayTypeSwitch } from '@/components/day-type-switch';
 import { FactButton } from '@/components/did-you-know';
 import { Mascot } from '@/components/mascot';
 import { NudgeStack } from '@/components/nudge-stack';
+import { EducationNote } from '@/components/safeguard-notes';
 import { FuelRing } from '@/components/fuel-ring';
 import { MascotBanner } from '@/components/mascot-banner';
 import { MealTimeline } from '@/components/meal-timeline';
@@ -457,6 +458,8 @@ export function TodayView({
             </Text>
           </View>
         )}
+
+        <EducationNote testID="today-education" />
       </ScrollView>
 
       <AppSidebar

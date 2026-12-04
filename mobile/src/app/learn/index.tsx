@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { shortDate } from '@/components/calendar';
 import { MascotBanner } from '@/components/mascot-banner';
+import { EducationNote } from '@/components/safeguard-notes';
 import type { Week } from '@/lib/learn';
 import { learnCue } from '@/lib/mascot-copy';
 import { useParticipantId } from '@/lib/use-foods';
@@ -203,6 +204,8 @@ export default function Learn() {
             );
           })}
         </View>
+
+        <EducationNote testID="learn-education" />
       </ScrollView>
     </SafeAreaView>
   );

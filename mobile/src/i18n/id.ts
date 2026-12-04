@@ -77,7 +77,96 @@ export const id: Strings = {
       'Fuel Factor mencatat apa yang kamu makan dan menunjukkan kepadamu dan pelatihmu di mana celah asupanmu. Aplikasi ini bagian dari program gizi sekolah.',
     whatItIsNot:
       'Aplikasi ini tidak pernah menetapkan target berat badan, tidak pernah menyuruhmu makan lebih sedikit, dan tidak pernah menyebut suatu makanan buruk. Apa pun yang ditampilkannya bukan pengganti saran dari ahli gizi atau dokter.',
-    checkbox: 'Saya berusia di bawah 18 tahun dan orang tua atau waliku sudah menyetujui ini.',
+  },
+
+  guardian: {
+    handoffTitle: 'Berikan ponsel ini ke orang tua atau walimu',
+    handoffBody:
+      'Sebelum mulai, orang tua atau wali harus membaca data apa saja yang dikumpulkan Fuel Factor dan menyetujuinya. Butuh sekitar tiga menit, dan harus mereka sendiri, bukan kamu.',
+    iAmTheGuardian: 'Saya orang tua atau wali',
+    noticeTitle: 'Fuel Factor: informasi dan persetujuan untuk orang tua dan wali',
+    noticeLead: 'Mohon baca ini sebelum menyetujui. Anda dapat menarik persetujuan kapan saja.',
+    yourChild: 'anak Anda',
+    sections: [
+      {
+        heading: 'Apa itu Fuel Factor',
+        body: [
+          'Fuel Factor adalah aplikasi edukasi gizi untuk pesepak bola muda, digunakan dalam program gizi olahraga sekolah yang disusun bersama ahli gizi olahraga. Aplikasi ini membantu anak Anda mencatat apa yang dimakan dan diminum serta belajar cara mengisi energi untuk latihan dan pertandingan.',
+          'Aplikasi ini adalah alat edukasi gizi, bukan layanan klinis. Aplikasi ini tidak mendiagnosis atau mengobati apa pun dan tidak menggantikan saran dokter atau ahli gizi. Aplikasi ini tidak pernah menetapkan target berat badan dan tidak pernah menyuruh anak Anda makan lebih sedikit.',
+        ],
+      },
+      {
+        heading: 'Data yang kami kumpulkan',
+        body: ['Hanya yang dimasukkan anak Anda, atau yang diukur oleh program:'],
+        bullets: [
+          'Nama, kelompok usia, cabang olahraga, tim, dan alamat email untuk masuk.',
+          'Ukuran tubuh, jika diisi: tinggi, berat, serta lingkar pinggang, lengan, dan betis.',
+          'Makanan dan minuman yang dicatat, per waktu makan, serta catatan makan (food recall) satu hari penuh.',
+          'Check-in harian: porsi buah, sayur, protein, dan karbohidrat, air minum, warna urine, serta nilai 1–10 untuk energi, pemulihan, suasana hati, dan konsentrasi.',
+          'Jadwal latihan, hasil tes kebugaran, check-in mingguan, jawaban kuis, dan masukan tentang program.',
+          'Foto, hanya jika anak Anda memilih menambahkannya ke tantangan mingguan.',
+          'Nama Anda, hubungan Anda dengan anak, dan nomor telepon atau email Anda, disimpan bersama persetujuan ini.',
+        ],
+        note: 'Data makanan, hidrasi, energi, dan tubuh adalah data kesehatan. Undang-Undang Pelindungan Data Pribadi (UU No. 27 Tahun 2022) menggolongkan data kesehatan dan data anak sebagai data pribadi yang bersifat spesifik, karena itu kami meminta persetujuan Anda, bukan anak Anda.',
+      },
+      {
+        heading: 'Untuk apa',
+        body: [
+          'Untuk menunjukkan perkembangan anak Anda kepadanya, agar pelatih dapat melihat bagaimana asupan tim, dan untuk penelitian program tentang apakah materi gizinya membantu. Tidak ada data yang dijual, dibagikan kepada pengiklan, atau dipakai untuk iklan.',
+        ],
+      },
+      {
+        heading: 'Siapa yang dapat melihatnya',
+        body: [
+          'Anak Anda; pelatih timnya; dan tim peneliti program, termasuk ahli gizinya. Rekan setim hanya melihat nama depan anak Anda dan berapa hari ia mencatat, tidak pernah apa yang dimakan atau ukuran tubuh apa pun. Foto tantangan hanya dapat dilihat anak Anda.',
+        ],
+      },
+      {
+        heading: 'Di mana data disimpan',
+        body: [
+          'Di server yang dikelola Supabase di Singapura (Amazon Web Services, wilayah ap-southeast-1). Lokasi ini berada di luar Indonesia, sehingga kami meminta persetujuan Anda secara terpisah di bawah. Data dienkripsi saat dikirim dan saat disimpan, dan setiap akun hanya dapat mengakses yang menjadi haknya.',
+        ],
+      },
+      {
+        heading: 'Berapa lama disimpan',
+        body: [
+          'Selama anak Anda mengikuti program, dan paling lama 12 bulan setelah programnya selesai agar penelitian dapat dirampungkan. Setelah itu data dihapus. Anda dapat meminta penghapusan lebih awal kapan saja.',
+        ],
+      },
+      {
+        heading: 'Hak Anda',
+        body: [
+          'Anda dapat meminta untuk melihat, memperbaiki, atau menghapus data anak Anda, dan Anda dapat menarik persetujuan ini kapan saja: di aplikasi pada menu Profil, atau dengan meminta pelatih meneruskan permintaan Anda kepada tim program. Setelah ditarik, aplikasi berhenti mengumpulkan data dan pelatih tidak lagi melihat data anak Anda. Penarikan tidak memengaruhi apa yang sudah dilakukan sebelumnya.',
+        ],
+      },
+    ],
+    statements: {
+      is_guardian: (name: string) => `Saya adalah orang tua atau wali sah dari ${name}, yang berusia di bawah 18 tahun.`,
+      collection: (name: string) =>
+        `Saya setuju Fuel Factor mengumpulkan, menyimpan, dan menggunakan data ${name}, termasuk data kesehatan, seperti dijelaskan di atas.`,
+      cross_border: (_name: string) => 'Saya setuju data ini disimpan di Singapura, di luar Indonesia.',
+      education: (_name: string) =>
+        'Saya memahami bahwa Fuel Factor adalah alat edukasi gizi, bukan layanan klinis.',
+    },
+    continueToSign: 'Lanjut ke tanda tangan',
+    signTitle: 'Persetujuan Anda',
+    athleteName: 'Nama lengkap atlet',
+    guardianName: 'Nama lengkap Anda',
+    relationship: 'Anda adalah',
+    relationships: { mother: 'Ibunya', father: 'Ayahnya', guardian: 'Wali sahnya' },
+    contact: 'Nomor telepon atau email Anda',
+    contactHint: 'Agar program dapat memastikan ini memang Anda, dan menghubungi Anda tentang datanya.',
+    confirmCaps: 'MOHON KONFIRMASI',
+    signatureCaps: 'TANDA TANGAN',
+    signature: 'Ketik nama lengkap Anda untuk menandatangani',
+    signedOn: (date: string) => `Ditandatangani pada ${date}`,
+    signatureMismatch: 'Tanda tangan harus berupa nama lengkap Anda, persis seperti yang diketik di atas.',
+    sign: 'Tanda tangani dan setujui',
+    signing: 'Menandatangani…',
+    incomplete: 'Isi semua kolom dan centang semua pernyataan untuk menandatangani.',
+    withdrawnBefore: (date: string) =>
+      `Persetujuan ditarik pada ${date}. Aplikasi tidak mengumpulkan apa pun sampai orang tua atau wali menandatangani lagi.`,
+    handBack: 'Terima kasih. Ponsel ini bisa dikembalikan sekarang.',
   },
 
   welcome: {
@@ -221,6 +310,17 @@ export const id: Strings = {
     squadJoins: 'Tim bergabung dengan kode ini.',
     createTeam: 'Buat tim',
     teamAndInvite: 'Tim dan tautan undangan',
+    guardianCaps: 'PERSETUJUAN ORANG TUA ATAU WALI',
+    guardianGiven: (name: string, relationship: string, date: string) =>
+      `Diberikan oleh ${name} (${relationship}) pada ${date}.`,
+    guardianMissing: 'Belum diberikan di aplikasi.',
+    guardianWithdrawn: (date: string) => `Ditarik pada ${date}.`,
+    withdraw: 'Tarik persetujuan',
+    withdrawWarning:
+      'Penarikan menghentikan aplikasi mengumpulkan data dan menyembunyikannya dari pelatih. Untuk menghapus data yang sudah tersimpan, minta pelatih meneruskan permintaan itu kepada tim program.',
+    yesWithdraw: 'Ya, tarik',
+    keepConsent: 'Tetap setuju',
+    withdrawing: 'Menarik…',
   },
 
   dates: {
@@ -645,6 +745,10 @@ export const id: Strings = {
     noneBelow: (label: string) => `Tidak ada hari di bawah rentang ${label} dari program.`,
     below_: (below: number, judged: number, label: string, shortfall: number) =>
       `${below} dari ${judged} hari tercatat berada di bawah rentang ${label} dari program, rata-rata kurang ${shortfall} g.`,
+    roomToAdd: 'Masih bisa ditambah',
+    athleteAllReached: (label: string) => `Setiap hari yang terukur mencapai rentang ${label} dari program.`,
+    athleteAddMore: (days: number, judged: number, label: string, grams: number) =>
+      `Pada ${days} dari ${judged} hari tercatat, menambah sekitar ${grams} g ${label} lagi akan mencapai rentang program.`,
   },
 
   progress: {
@@ -876,6 +980,22 @@ export const id: Strings = {
     flagDehydratedDetail: (reading: number, at: number) =>
       `Pembacaan urin terakhir ${reading}. Skala tracker menyebut ${at} atau lebih sebagai perlu tindakan segera.`,
     seeGaps: 'Lihat celah asupan',
+    flagLowIntake: 'ASUPAN TERCATAT RENDAH',
+    flagLowIntakeDetail: (days: number, kcal: string, latest: string) =>
+      `Di bawah ~${kcal} kkal tercatat pada ${days} hari lengkap, terakhir ${latest}. Hanya untuk Anda: atlet tidak pernah melihat ini.`,
+    flagLowEnergy: 'ENERGI RENDAH · KONSULTASIKAN KE AHLI GIZI',
+    flagLowEnergyDetail: (days: number) =>
+      `Energi dicatat 1–3 ("Exhausted / Barely functional") pada ${days} check-in berturut-turut. Mohon konsultasikan atlet ini ke ahli gizi.`,
+    needsAttentionCaps: 'PERLU PERHATIAN',
+    flagsPrivate: 'Penanda hanya untuk Anda. Atlet tidak pernah melihatnya.',
+    consentGiven: (name: string, relationship: string, date: string, contact: string) =>
+      `Persetujuan orang tua: ${name} (${relationship}), ${date} · ${contact}`,
+    consentMissingCaps: 'BELUM ADA PERSETUJUAN ORANG TUA DI APLIKASI',
+    consentMissing:
+      'Bergabung sebelum persetujuan di aplikasi tersedia. Orang tua atau walinya akan diminta menandatangani saat atlet membuka aplikasi berikutnya.',
+    consentWithdrawnCaps: 'PERSETUJUAN DITARIK',
+    consentWithdrawn: (date: string) =>
+      `Ditarik pada ${date}. Data atlet ini disembunyikan dan aplikasi tidak mengumpulkan apa pun lagi. Tanyakan kepada tim program tentang penghapusan data yang tersimpan.`,
     coachSignIn: 'Masuk sebagai pelatih',
     createTeam: 'Buat tim',
     signedInAs: (email: string) =>
@@ -917,6 +1037,11 @@ export const id: Strings = {
     whatTheyLogged: 'Yang mereka catat dibandingkan target program. Setiap batang adalah satu hari.',
   },
 
+  safeguards: {
+    education: 'Fuel Factor adalah alat edukasi gizi, bukan layanan klinis',
+    supplement: 'Bicarakan dengan dokter sebelum mulai mengonsumsi suplemen apa pun',
+  },
+
   errors: {
     // Supabase Auth
     'invalid login credentials': 'Email atau kata sandi salah.',
@@ -938,6 +1063,13 @@ export const id: Strings = {
     'this device has already joined as an athlete': 'Perangkat ini sudah bergabung sebagai atlet.',
     'consent is required before an athlete can be claimed': 'Persetujuan diperlukan sebelum memilih nama atlet.',
     'consent is required before joining a team': 'Persetujuan diperlukan sebelum bergabung ke tim.',
+    'a parent or guardian has to give consent in the app first':
+      'Orang tua atau wali harus memberikan persetujuan di aplikasi terlebih dahulu.',
+    'every statement has to be agreed to before signing': 'Semua pernyataan harus disetujui sebelum menandatangani.',
+    "the signature has to be the parent or guardian's full name":
+      'Tanda tangan harus berupa nama lengkap orang tua atau wali.',
+    'there is no consent to withdraw': 'Tidak ada persetujuan untuk ditarik.',
+    'the notice that was shown is missing': 'Teks pemberitahuan yang ditampilkan tidak ada.',
     'a name is required': 'Nama wajib diisi.',
     'a team needs a name': 'Tim perlu nama.',
     'a team needs the first day of the programme': 'Tim perlu hari pertama program.',

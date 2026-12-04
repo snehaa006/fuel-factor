@@ -6,6 +6,7 @@ import {
   NUTRIENT_LABEL,
   NUTRIENT_SOURCE,
   UNJUDGED_REASON,
+  type GapReader,
   type NutrientGap,
 } from '@/lib/gaps';
 import { useStrings } from '@/i18n';
@@ -39,18 +40,24 @@ export type GapBarsProps = {
   gap: NutrientGap;
   /** Drawn under the bars so a coach can check whose number the band is. */
   showSource?: boolean;
+  /**
+   * Who is reading. A coach sees a day under the band in red, as a shortfall;
+   * an athlete sees it in a calm colour, as room to add (the clinical
+   * safeguards: never "you ate too little").
+   */
+  reader?: GapReader;
   testID?: string;
 };
 
 /** Tall enough to read a shortfall off, short enough for two on one screen. */
 const CHART_HEIGHT = 136;
 
-export function GapBars({ gap, showSource = true, testID }: GapBarsProps) {
+export function GapBars({ gap, showSource = true, reader = 'coach', testID }: GapBarsProps) {
   const { colors, radius, spacing, typography } = useTheme();
   const t = useStrings();
 
   const label = t.gaps.nutrients[gap.nutrient] ?? NUTRIENT_LABEL[gap.nutrient];
-  const headline = gapHeadline(gap, t);
+  const headline = gapHeadline(gap, t, reader);
 
   // The scale has to hold the tallest bar and every band, with a little room
   // above so a day above the band is visibly above it rather than clipped.
@@ -143,7 +150,7 @@ export function GapBars({ gap, showSource = true, testID }: GapBarsProps) {
             const judged = day.position !== null;
             const fill =
               day.position === 'below'
-                ? colors.cabai
+                ? roomColour(reader, colors)
                 : day.position === 'above'
                   ? colors.pisang
                   : day.position === 'inside'
@@ -237,6 +244,15 @@ export function GapBars({ gap, showSource = true, testID }: GapBarsProps) {
       )}
     </View>
   );
+}
+
+/**
+ * The fill for a day under the band. Red is the app's alarm colour, which is
+ * right for a coach scanning for who needs help and wrong for a 14 year old
+ * looking at their own fortnight.
+ */
+export function roomColour(reader: GapReader, colors: { cabai: string; air: string }): string {
+  return reader === 'athlete' ? colors.air : colors.cabai;
 }
 
 const styles = StyleSheet.create({

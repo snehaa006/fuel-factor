@@ -2,6 +2,7 @@ import { Redirect } from 'expo-router';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { GuardianGate } from '@/components/guardian-gate';
 import { ProgrammeGate } from '@/components/programme-gate';
 import { useStrings } from '@/i18n';
 import { useAccount } from '@/lib/use-account';
@@ -65,16 +66,23 @@ export default function Entry() {
       // The coach's own home. It is not a tab on the athlete's app.
       return <Redirect href="/coach" />;
     case 'unlinked':
-      // An account with no athlete behind it yet: consent, then the team code.
+      // An account with no athlete behind it yet: a parent or guardian's
+      // consent, then the team code.
       return <Redirect href="/welcome" />;
     case 'athlete':
       // An athlete whose programme has not started yet has one screen, and
       // the gate is what knows which: it sends them to the baseline recall
       // and lets everyone else through to their day.
+      //
+      // Before either: a parent or guardian's consent (UU PDP 2022). An
+      // athlete who joined before it was asked for, or whose parent withdrew
+      // it, sees the consent screen and nothing else.
       return (
-        <ProgrammeGate>
-          <Redirect href="/today" />
-        </ProgrammeGate>
+        <GuardianGate>
+          <ProgrammeGate>
+            <Redirect href="/today" />
+          </ProgrammeGate>
+        </GuardianGate>
       );
   }
 }

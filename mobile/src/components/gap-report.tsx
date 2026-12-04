@@ -1,8 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { shortDate } from '@/components/calendar';
-import { GapBars } from '@/components/gap-bars';
-import type { GapAnalysis } from '@/lib/gaps';
+import { EducationNote } from '@/components/safeguard-notes';
+import { GapBars, roomColour } from '@/components/gap-bars';
+import type { GapAnalysis, GapReader } from '@/lib/gaps';
 import { useStrings } from '@/i18n';
 import { useTheme } from '@/theme';
 
@@ -11,9 +12,10 @@ export type GapReportProps = {
   /**
    * Who is reading. The charts are the same; the one sentence that tells the
    * reader what to do about a missing weight is not -- an athlete asks their
-   * coach, a coach is the one who adds it.
+   * coach, a coach is the one who adds it -- and neither is the wording of a
+   * day under the band: the coach's "below it", the athlete's "room to add".
    */
-  reader: 'athlete' | 'coach';
+  reader: GapReader;
   testID?: string;
 };
 
@@ -47,7 +49,7 @@ export function GapReport({ analysis, reader, testID = 'gaps' }: GapReportProps)
 
       <View style={{ marginTop: spacing['space-4'], gap: spacing['space-3'] }}>
         {analysis.gaps.map((gap) => (
-          <GapBars key={gap.nutrient} gap={gap} testID={`gap-${gap.nutrient}`} />
+          <GapBars key={gap.nutrient} gap={gap} reader={reader} testID={`gap-${gap.nutrient}`} />
         ))}
       </View>
 
@@ -78,10 +80,15 @@ export function GapReport({ analysis, reader, testID = 'gaps' }: GapReportProps)
       >
         <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.gaps.readingTheCharts}</Text>
         <Key colour={colors.daun} text={t.gaps.inside} />
-        <Key colour={colors.cabai} text={t.gaps.below} />
+        <Key
+          colour={roomColour(reader, colors)}
+          text={reader === 'athlete' ? t.gaps.roomToAdd : t.gaps.below}
+        />
         <Key colour={colors.pisang} text={t.gaps.above} />
         <Key colour={null} text={t.gaps.notEnough} />
       </View>
+
+      <EducationNote testID={`${testID}-education`} />
     </View>
   );
 }

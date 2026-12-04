@@ -9,11 +9,16 @@ values (1, 'Carbohydrates', 'Add one carb to every meal');
 
 -- Every message is a sentence from the Week 1 deck, fired on a plain event.
 -- reviewed_by stays null: these are seed rules until the dietitian signs them off.
+-- 4 December 2026: the clinical safeguards ask that advice always reads
+-- "add more of X", never "you ate too little". Rules whose sentence
+-- described a shortfall now lead with what to add, the rest of the deck's
+-- sentence kept as it was. Seed 0025 makes the same change on a database
+-- already seeded. Still awaiting the dietitian's review like every rule.
 insert into public.advice_rules (code, domain, trigger, message_en, source, severity)
 values
   ('no_carbs_in_slot', 'carbohydrate',
    'A meal slot was logged with no carbohydrate food in it',
-   'Nasi, ubi jalar or roti all count.',
+   'Add a carb to this meal. Nasi, ubi jalar or roti all count.',
    'week-1-deck', 1),
 
   ('no_breakfast_training_day', 'carbohydrate',
@@ -28,7 +33,7 @@ values
 
   ('urine_five_or_worse', 'hydration',
    'Urine colour was recorded at 5 or worse, which the tracker''s own scale calls act now',
-   'Losing 2% of your body weight to dehydration cuts sprint speed by about 10%.',
+   'Add more water now. Losing 2% of your body weight to dehydration cuts sprint speed by about 10%.',
    'week-1-deck', 2),
 
   ('pre_training_meal', 'timing',

@@ -274,6 +274,14 @@ export type Database = {
         Update: { template_code?: string; position?: number; time_label?: string | null; time_label_id?: string | null; heading?: string | null; heading_id?: string | null; detail?: string; detail_id?: string | null };
         Relationships: [{ foreignKeyName: 'meal_template_steps_template_code_fkey'; columns: ['template_code']; isOneToOne: false; referencedRelation: 'meal_templates'; referencedColumns: ['code'] }];
       };
+      guardian_consents: {
+        // App tier, never exported. A parent or guardian's consent given in the app (UU PDP 2022).
+        // Written only through record_guardian_consent / withdraw_guardian_consent.
+        Row: { id: string; user_id: string | null; participant_id: string | null; athlete_name: string; guardian_name: string; relationship: string; guardian_contact: string; signature: string; notice_version: string; language: string; notice_text: string; agreed: string[]; signed_at: string; withdrawn_at: string | null; superseded_at: string | null };
+        Insert: { id?: string; user_id?: string | null; participant_id?: string | null; athlete_name: string; guardian_name: string; relationship: string; guardian_contact: string; signature: string; notice_version: string; language: string; notice_text: string; agreed: string[]; signed_at?: string; withdrawn_at?: string | null; superseded_at?: string | null };
+        Update: { id?: string; user_id?: string | null; participant_id?: string | null; athlete_name?: string; guardian_name?: string; relationship?: string; guardian_contact?: string; signature?: string; notice_version?: string; language?: string; notice_text?: string; agreed?: string[]; signed_at?: string; withdrawn_at?: string | null; superseded_at?: string | null };
+        Relationships: [{ foreignKeyName: 'guardian_consents_participant_id_fkey'; columns: ['participant_id']; isOneToOne: false; referencedRelation: 'participants'; referencedColumns: ['id'] }];
+      };
       checkin_questions: {
         Row: {
           week_number: number;
@@ -307,6 +315,24 @@ export type Database = {
     };
     Views: { [_ in never]: never };
     Functions: {
+      record_guardian_consent: {
+        Args: {
+          p_athlete_name: string;
+          p_guardian_name: string;
+          p_relationship: string;
+          p_guardian_contact: string;
+          p_signature: string;
+          p_notice_version: string;
+          p_notice_text: string;
+          p_language: string;
+          p_agreed: string[];
+        };
+        Returns: string;
+      };
+      withdraw_guardian_consent: {
+        Args: Record<string, never>;
+        Returns: undefined;
+      };
       claim_coach: {
         Args: { p_coach_code: string };
         Returns: string;

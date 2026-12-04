@@ -1,30 +1,34 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CheckBox } from '@/components/check-box';
-import { Mascot } from '@/components/mascot';
+import { GuardianConsentForm } from '@/components/guardian-consent-form';
 import { LanguageSwitch } from '@/components/preference-switches';
 import { PushButton } from '@/components/push-button';
 import { useStrings } from '@/i18n';
-import { welcomeCue } from '@/lib/mascot-copy';
 import { signOut } from '@/lib/account';
 import { claimParticipant, teamRoster, type RosterEntry } from '@/lib/auth';
 import { teamByCode } from '@/lib/join';
 import { localised, messageOf } from '@/lib/errors';
+import { fetchMyGuardianConsent } from '@/lib/guardian-consent';
 import { normaliseCode } from '@/lib/invite';
 import { useAccount } from '@/lib/use-account';
 import { useTheme } from '@/theme';
 
-type Step = 'consent' | 'team' | 'athlete';
+type Step = 'checking' | 'consent' | 'team' | 'athlete';
 
 /**
  * The onboarding gate: an account meets its squad.
  *
- * Consent first and always: decision 8 of the brief makes it blocking, and the
- * claim function refuses without it, so there is no path into the app that
- * skips this screen.
+ * Consent first and always: decision 8 of the brief makes it blocking. Since 4
+ * December 2026 it is a parent or guardian's consent, signed by them on this
+ * phone (`GuardianConsentForm`), not a box the athlete ticks on their behalf:
+ * Indonesia's UU PDP 2022 asks for a parent or guardian's consent to process
+ * a child's data, and health data most of all. The database refuses to link
+ * an account to an athlete without it, so there is no path into the app that
+ * skips this screen. An account whose parent has already signed (an athlete
+ * who came back to find their team again) goes straight to the team code.
  *
  * Then a team code -- still, and for the original reason. The athletes are 14
  * to 16 and the squad is handed one code, not a credential each. What changed
@@ -45,10 +49,9 @@ export default function Welcome() {
   const { code } = useLocalSearchParams<{ code?: string }>();
   const { colors, radius, spacing, typography } = useTheme();
   const t = useStrings();
-  const cue = welcomeCue(t);
 
-  const [step, setStep] = useState<Step>('consent');
-  const [consented, setConsented] = useState(false);
+  const [step, setStep] = useState<Step>('checking');
+  const [withdrawnOn, setWithdrawnOn] = useState<string | null>(null);
   const [joinCode, setJoinCode] = useState(() => normaliseCode(code ?? ''));
   const [roster, setRoster] = useState<RosterEntry[]>([]);
   const [busy, setBusy] = useState(false);
@@ -85,11 +88,44 @@ export default function Welcome() {
     }
   }
 
+  /** Past the consent, onto the team code -- and straight on to the lookup when a link brought one. */
+  function toTeam() {
+    setStep('team');
+    if (normaliseCode(code ?? '') !== '') {
+      findTeam().catch((e: unknown) => setError(localised(messageOf(e), t)));
+    }
+  }
+
+  useEffect(() => {
+    let active = true;
+    fetchMyGuardianConsent()
+      .then((consent) => {
+        if (!active) return;
+        if (consent.kind === 'given') {
+          toTeam();
+          return;
+        }
+        setWithdrawnOn(consent.kind === 'withdrawn' ? consent.record.withdrawnAt : null);
+        setStep('consent');
+      })
+      .catch(() => {
+        // Ask for it: the database refuses a claim without it either way.
+        if (active) setStep('consent');
+      });
+    return () => {
+      active = false;
+    };
+    // Once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function claim(entry: RosterEntry) {
     setBusy(true);
     setError(null);
     try {
-      await claimParticipant(joinCode, entry.participant_code, consented);
+      // Reaching this step means a parent or guardian has signed, and the
+      // database checks that again before it links the account.
+      await claimParticipant(joinCode, entry.participant_code, true);
       router.replace('/today');
     } catch (e) {
       setError(localised(messageOf(e), t));
@@ -158,48 +194,10 @@ export default function Welcome() {
           </View>
         )}
 
+        {step === 'checking' && <ActivityIndicator color={colors.pisang} />}
+
         {step === 'consent' && (
-          <View style={{ gap: spacing['space-4'] }}>
-            {/* The one place the mascot is the hero rather than a messenger:
-                this is the app introducing itself. */}
-            <View style={{ alignItems: 'center' }}>
-              <Mascot
-                pose={cue.pose}
-                size={176}
-                motion={cue.motion}
-                testID="welcome-mascot"
-              />
-            </View>
-            {heading(t.consent.heading)}
-            <Text style={[typography['body-l'], { color: colors.ink }]}>{t.consent.whatItIs}</Text>
-            <Text style={[typography['body-m'], { color: colors['ink-muted'] }]}>
-              {t.consent.whatItIsNot}
-            </Text>
-
-            <CheckBox
-              label={t.consent.checkbox}
-              checked={consented}
-              onChange={setConsented}
-              testID="consent-checkbox"
-            />
-
-            <PushButton
-              label={t.common.continue}
-              fullWidth
-              disabled={!consented}
-              testID="consent-continue"
-              onPress={() => {
-                setStep('team');
-                // An invite link already carries the code: look it up now
-                // rather than showing a box with it typed in and asking for
-                // one more tap. On a lookup failure they are left on the
-                // team-code step, code filled in, with the reason under it.
-                if (normaliseCode(code ?? '') !== '') {
-                  findTeam().catch((e: unknown) => setError(localised(messageOf(e), t)));
-                }
-              }}
-            />
-          </View>
+          <GuardianConsentForm withdrawnOn={withdrawnOn} onDone={toTeam} testID="guardian" />
         )}
 
         {step === 'team' && (

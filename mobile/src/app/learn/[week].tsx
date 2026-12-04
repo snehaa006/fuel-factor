@@ -7,6 +7,7 @@ import { MealChallengeCard } from '@/components/meal-challenge-card';
 import { ChallengePhoto } from '@/components/challenge-photo';
 import { LessonCard } from '@/components/lesson-card';
 import { PushButton } from '@/components/push-button';
+import { EducationNote } from '@/components/safeguard-notes';
 import { todayIso } from '@/lib/today';
 import { deckWeek } from '@/lib/food';
 import { useMealChallenge } from '@/lib/use-meal-challenge';
@@ -268,6 +269,8 @@ export default function Week() {
             />
           </View>
         )}
+
+        <EducationNote testID="week-education" />
       </ScrollView>
     </SafeAreaView>
   );

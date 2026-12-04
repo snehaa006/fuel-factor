@@ -5,6 +5,7 @@ import { DateField } from '@/components/calendar';
 import { DayTypeSwitch } from '@/components/day-type-switch';
 import { FoodPicker, type PickedFood } from '@/components/food-picker';
 import { RatingScale } from '@/components/rating-scale';
+import { SupplementNote } from '@/components/safeguard-notes';
 import { ScaleGuideLink, type Scale } from '@/components/scale-guide';
 import { UrineScale } from '@/components/urine-scale';
 import { macroLine, macrosFor } from '@/lib/food';
@@ -268,6 +269,7 @@ export function RecallFields({
               testID={`${testPrefix}-supplements`}
               style={inputStyle}
             />
+            <SupplementNote testID={`${testPrefix}-supplements-note`} />
           </View>
           <View style={{ gap: spacing['space-2'] }}>
             {/* A rough figure is what the instrument asks for: "fluids, a
