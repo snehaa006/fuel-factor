@@ -96,6 +96,26 @@ Mg and Ca, and the app tracks none of those — the Week 1 deck gives no
 micronutrient figures at all. They appear once, on the welcome screen, as
 brand art with no number near them. Do not build a nutrient chip out of them.
 
+## The rocket
+
+The rocket race (Theo, 4 December 2026) draws the board's shuttle stack in
+SVG, after the lockups: the orange external tank, two ringed cream boosters
+with pointed caps, the cream orbiter with its teal nose and wing edges and a
+navy cockpit band, every part outlined in `langit`, climbing out of layered
+`cabai-deep`, `cabai`, `pisang` and `santan` exhaust clouds, with four-point
+stars, coloured dots and the nutrient roundels on the navy sky. Board
+colours only, the same in both themes. `mobile/src/components/rocket-art.tsx`.
+
+It is drawn rather than cut from the board so the flames, the clouds and the
+rocket can move separately: three flames flickering out of step, a hover, a
+shake at full thrust, clouds that billow and puff at ignition, stars that
+twinkle and rush past a climb.
+
+**It is an illustration in the logo's style, not the logo.** There is no
+wordmark and no ring, and the app still never composes a lockup at runtime.
+The roundels in its sky are props, as on the welcome screen: no number is
+ever drawn near them.
+
 ## Still wanted from Theo
 
 The four lockups as their own files, ideally SVG with PNG at 3x as a fallback:

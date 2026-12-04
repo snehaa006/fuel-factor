@@ -118,7 +118,7 @@ export const en = {
       {
         heading: 'Who can see it',
         body: [
-          'Your child; their team’s coach; and the programme’s research team, including its dietitian. Teammates see only your child’s first name and how many days they logged, never what they ate or any measurement. Challenge photos are private to your child.',
+          'Your child; their team’s coach; and the programme’s research team, including its dietitian. Teammates see only your child’s first name, how many days they logged and how much of the programme they have finished (weekly check-ins, weekly challenges and the final reflection), never what they ate or any measurement. Challenge photos are private to your child.',
         ],
       },
       {
@@ -842,6 +842,53 @@ export const en = {
     units: {} as Record<string, string>,
     rows: {} as Record<string, string>,
     rowNotes: {} as Record<string, string>,
+  },
+
+  /**
+   * The rocket race (Theo, 3 December 2026): fuel for every week checked in,
+   * every week's challenge done and the final reflection.
+   */
+  rocket: {
+    raceCaps: 'ROCKET RACE',
+    raceTitle: 'Who is flying highest?',
+    raceLead:
+      'Every week you check in, every week’s challenge you finish and your final reflection adds fuel. The fuller the tank, the higher your rocket flies.',
+    fuelOf: (n: number, max: number) => `${n} of ${max} fuel`,
+    fuelShort: (n: number, max: number) => `${n}/${max}`,
+    you: 'You',
+    highest: 'HIGHEST ROCKET',
+    highestShared: 'HIGHEST ROCKETS',
+    noLaunchYet: 'Every rocket is still on the launch pad. The first check-in or challenge done lights an engine.',
+    myStanding: (place: string, n: number, max: number) => `Your rocket is ${place}, with ${n} of ${max} fuel.`,
+    myEmpty: 'Your rocket is on the launch pad. Check in this week or finish its challenge to light the engines.',
+    stages: {
+      pad: 'On the launch pad',
+      liftoff: 'Lift-off',
+      clouds: 'Through the clouds',
+      space: 'In space',
+      orbit: 'In orbit',
+    } as Record<'pad' | 'liftoff' | 'clouds' | 'space' | 'orbit', string>,
+    orbitCaps: 'ORBIT',
+    howCaps: 'HOW TO ADD FUEL',
+    how: [
+      'Hand in a week’s Sunday check-in',
+      'Finish a week’s challenge',
+      'Write your end-of-programme reflection',
+    ],
+    sources: (weeks: number, goals: number, reflected: boolean) =>
+      `${weeks} ${weeks === 1 ? 'week' : 'weeks'} · ${goals} ${goals === 1 ? 'challenge' : 'challenges'}${reflected ? ' · reflection' : ''}`,
+    rocketLabel: (name: string, n: number, max: number, stage: string) =>
+      `${name}: ${n} of ${max} fuel, ${stage}`,
+    basis: 'The race counts what you finish, never what you eat.',
+    launch: {
+      plusFuel: (added: number) => (added === 1 ? '+1 FUEL' : `+${added} FUEL`),
+      week: 'Week checked in',
+      goal: 'Challenge done',
+      reflection: 'Reflection finished',
+      nowAt: (stage: string, n: number, max: number) => `${stage} · ${n} of ${max} fuel`,
+      seeRace: 'See the rocket race',
+      keepGoing: 'Keep going',
+    },
   },
 
   team: {

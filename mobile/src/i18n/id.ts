@@ -118,7 +118,7 @@ export const id: Strings = {
       {
         heading: 'Siapa yang dapat melihatnya',
         body: [
-          'Anak Anda; pelatih timnya; dan tim peneliti program, termasuk ahli gizinya. Rekan setim hanya melihat nama depan anak Anda dan berapa hari ia mencatat, tidak pernah apa yang dimakan atau ukuran tubuh apa pun. Foto tantangan hanya dapat dilihat anak Anda.',
+          'Anak Anda; pelatih timnya; dan tim peneliti program, termasuk ahli gizinya. Rekan setim hanya melihat nama depan anak Anda, berapa hari ia mencatat, dan seberapa banyak program yang sudah ia selesaikan (check-in mingguan, tantangan mingguan, dan refleksi akhir), tidak pernah apa yang dimakan atau ukuran tubuh apa pun. Foto tantangan hanya dapat dilihat anak Anda.',
         ],
       },
       {
@@ -887,6 +887,49 @@ export const id: Strings = {
       concentration: 'Konsentrasi (1-10)',
     },
     rowNotes: { sprintAvg: '− = lebih cepat' },
+  },
+
+  rocket: {
+    raceCaps: 'BALAP ROKET',
+    raceTitle: 'Siapa yang terbang paling tinggi?',
+    raceLead:
+      'Setiap check-in mingguan, setiap tantangan mingguan yang kamu selesaikan, dan refleksi akhirmu menambah bahan bakar. Makin penuh tangkinya, makin tinggi roketmu terbang.',
+    fuelOf: (n: number, max: number) => `${n} dari ${max} bahan bakar`,
+    fuelShort: (n: number, max: number) => `${n}/${max}`,
+    you: 'Kamu',
+    highest: 'ROKET TERTINGGI',
+    highestShared: 'ROKET TERTINGGI',
+    noLaunchYet: 'Semua roket masih di landasan. Check-in atau tantangan pertama yang selesai akan menyalakan mesin.',
+    myStanding: (place: string, n: number, max: number) => `Roketmu di posisi ${place}, dengan ${n} dari ${max} bahan bakar.`,
+    myEmpty: 'Roketmu masih di landasan. Check-in minggu ini atau selesaikan tantangannya untuk menyalakan mesin.',
+    stages: {
+      pad: 'Di landasan',
+      liftoff: 'Lepas landas',
+      clouds: 'Menembus awan',
+      space: 'Di luar angkasa',
+      orbit: 'Di orbit',
+    } as Record<'pad' | 'liftoff' | 'clouds' | 'space' | 'orbit', string>,
+    orbitCaps: 'ORBIT',
+    howCaps: 'CARA MENAMBAH BAHAN BAKAR',
+    how: [
+      'Kirim check-in hari Minggu untuk minggu itu',
+      'Selesaikan tantangan minggu itu',
+      'Tulis refleksi akhir program',
+    ],
+    sources: (weeks: number, goals: number, reflected: boolean) =>
+      `${weeks} minggu · ${goals} tantangan${reflected ? ' · refleksi' : ''}`,
+    rocketLabel: (name: string, n: number, max: number, stage: string) =>
+      `${name}: ${n} dari ${max} bahan bakar, ${stage}`,
+    basis: 'Balapan ini menghitung apa yang kamu selesaikan, bukan apa yang kamu makan.',
+    launch: {
+      plusFuel: (added: number) => `+${added} BAHAN BAKAR`,
+      week: 'Check-in minggu ini masuk',
+      goal: 'Tantangan selesai',
+      reflection: 'Refleksi selesai',
+      nowAt: (stage: string, n: number, max: number) => `${stage} · ${n} dari ${max} bahan bakar`,
+      seeRace: 'Lihat balap roket',
+      keepGoing: 'Lanjut',
+    },
   },
 
   team: {

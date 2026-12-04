@@ -398,6 +398,19 @@ export type Database = {
         Args: { p_recall_id: string };
         Returns: Database['public']['Tables']['recall_nutrition']['Row'];
       };
+      team_fuel: {
+        Args: { p_today?: string };
+        // The rocket race: a first name and three counts of things finished.
+        // Never a food or body figure -- see the migration's own note.
+        Returns: {
+          participant_code: string;
+          name: string;
+          weeks: number;
+          goals: number;
+          reflected: boolean;
+          is_me: boolean;
+        }[];
+      };
       team_leaderboard: {
         Args: { p_today?: string; p_days?: number };
         // A first name, a day count and two booleans. No body metric and no

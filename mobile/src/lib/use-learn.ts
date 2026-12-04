@@ -96,7 +96,15 @@ export type WeekController = WeekState & {
   reportPhotoError: (message: string) => void;
 };
 
-export function useWeek(weekNumber: number, participantId: string | null): WeekController {
+/**
+ * `onChallengeDone` is called after the database has taken a completion --
+ * a tick or a photo -- and never for an undo. The rocket listens for it.
+ */
+export function useWeek(
+  weekNumber: number,
+  participantId: string | null,
+  onChallengeDone?: () => void
+): WeekController {
   const valid = Number.isInteger(weekNumber);
   // Initial state, not an effect, for the same reason as above. Each week is
   // its own pushed screen, so weekNumber does not change under a mounted
@@ -171,18 +179,22 @@ export function useWeek(weekNumber: number, participantId: string | null): WeekC
         : completeChallenge(challengeId, participantId, today);
 
       write
-        .catch(() =>
-          setState((latest) =>
-            latest.status === 'ready'
-              ? { ...latest, detail: { ...latest.detail, completedOn: previous } }
-              : latest
-          )
+        .then(
+          () => {
+            if (!wasDone) onChallengeDone?.();
+          },
+          () =>
+            setState((latest) =>
+              latest.status === 'ready'
+                ? { ...latest, detail: { ...latest.detail, completedOn: previous } }
+                : latest
+            )
         )
         .finally(() => setSaving(false));
 
       return { ...current, detail: { ...current.detail, completedOn: wasDone ? null : today } };
     });
-  }, [participantId, saving, today]);
+  }, [onChallengeDone, participantId, saving, today]);
 
   /**
    * Upload a photo for today and mark the day done with it.
@@ -209,11 +221,12 @@ export function useWeek(weekNumber: number, participantId: string | null): WeekC
               ? { ...latest, detail: { ...latest.detail, completedOn: today, photoPath: path } }
               : latest
           );
+          onChallengeDone?.();
         })
         .catch((error) => setPhotoError(messageOf(error)))
         .finally(() => setUploading(false));
     },
-    [participantId, state, today, uploading]
+    [onChallengeDone, participantId, state, today, uploading]
   );
 
   /** Take the photo back, leaving the day marked done. */

@@ -1022,6 +1022,55 @@ web app's static files; no analytics.
 
 **1581 tests pass.**
 
+**Step 33** — The rocket race (4 December), Theo: "Can you please add a
+rocket animation. Every time you complete a week or reflection or goal you
+add fuel to the rocket, making it blast higher. That can be the way of
+seeing who is the best." **Not on the live project or the phones yet**:
+migration `20261204000002` (`team_fuel`) goes on after `20261204000001`,
+because it calls `private.consent_withdrawn`; then the OTA update. A phone
+that has the race before the database has the function hides the race and
+shows the rest of Team as before.
+
+*Fuel.* One load per week checked in (up to 4), per week's challenge marked
+done at least once (up to 4, the Challenger badges' rule) and for the
+reflection (1): nine loads is orbit. Five stages: on the launch pad (0),
+lift-off (1-2), through the clouds (3-5), in space (6-8), in orbit (9).
+`lib/fuel.ts`. Teammates' counts come from `team_fuel`, a security definer
+function in the leaderboard's mould: a first name and three counts, scoped to
+the caller's squad, without athletes whose guardian consent is withdrawn,
+no anon. A teammate's check-in answers and reflection stay unreadable; the
+function only says that one exists. The guardian notice's "Who can see it"
+now says teammates see how much of the programme each has finished
+(`NOTICE_VERSION` unchanged: never deployed).
+
+*The race* is at the top of Team: "Who is flying highest?", the highest
+rocket named (shared when tied, nobody on zero), then every athlete's rocket
+side by side in rank order, each climbing to its height when the screen
+opens, one after another, trailing exhaust. Lanes are labelled 1st, 2nd...
+with shared positions for equal fuel, the athlete's own marked "You". Under
+it: where the athlete's rocket is, what fuelled it, and how to add fuel.
+Wider squads scroll sideways.
+
+*The launch.* After a week's check-in, a challenge ticked (or a photo, which
+marks it done) or the reflection is saved, the phone reads the tank again
+and, if it went up, launches: engines light on the pad and the stack shakes
+while the clouds puff out and the fuel gauge fills its new segment, then it
+blasts off to its new height while the stars rush past, and "+1 FUEL" with
+the reason and the stage. "See the rocket race" goes to Team. An edited
+check-in or a second tick in a week adds nothing and launches nothing.
+Failures are silent; the save never depends on the rocket. Reduced motion
+gets the end state, still.
+
+*The art* is drawn in SVG after the brand board -- the orange tank, cream
+boosters, the orbiter with its teal nose and wing edges, navy outlines,
+layered orange and yellow exhaust clouds, four-point stars and the nutrient
+roundels -- so the flames, clouds and rocket move separately
+(`components/rocket-art.tsx`, `rocket.tsx`, `rocket-sky.tsx`,
+`rocket-race.tsx`, `rocket-launch.tsx`). It is an illustration in the logo's
+style, not the logo: no wordmark, no lockup composed.
+
+**1639 tests pass.**
+
 **1401 tests pass.**
 
 `cd mobile && npm run check` runs theme generation, typecheck,
@@ -1436,7 +1485,20 @@ is a deficit word too; renaming it was left alone.
 
 **The leaderboard still shows a withdrawn athlete's first name and days
 logged** to their squad: `team_leaderboard` is security definer and does not
-check consent. One condition if that is wanted.
+check consent. One condition if that is wanted. The rocket race
+(`team_fuel`) does leave them out, so for now the two boards disagree about
+a withdrawn athlete.
+
+**What fuels the rocket is the app's reading of Theo's "a week or
+reflection or goal"**: a week is its Sunday check-in, a goal is the week's
+challenge (once per week however many days are ticked), the reflection is
+one load. Quizzes do not count, and logging food does not: the days-logged
+board already ranks that. Adding the quizzes is four more loads and one
+more count in `team_fuel`.
+
+**A launch lifts off from the pad every time** and climbs to the rocket's
+new height, rather than rising from where it was: a rise of one ninth was
+too small to read as a launch. The gauge beside it shows the fuel before.
 
 ## What is built but not verified end to end
 

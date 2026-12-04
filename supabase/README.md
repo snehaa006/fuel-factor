@@ -247,8 +247,11 @@ schema, and ran after them.
 | `0019_daily_facts.sql` | The fact of the day: 7 per week, one per day, in each week's lesson order, in the lesson's own figures (checked by `daily-facts-seed.test.ts`), with Bahasa. Unreviewed. **On the live project** (28 November) |
 | `0018_advice_bahasa.sql` | Bahasa Indonesia for the 12 advice cards (`message_id`), the app's translation, unreviewed. **On the live project** (27 November) |
 
-**Not yet on the live project (4 December 2026):** migration
-`20261204000001_guardian_consent` and seed `0025`. Apply the migration
+**Not yet on the live project (4 December 2026):** migrations
+`20261204000001_guardian_consent` and `20261204000002_team_fuel`, and seed
+`0025`. Apply them in that order: `team_fuel` calls
+`private.consent_withdrawn`, which the consent migration creates. Apply the
+consent migration
 *before* publishing the app that asks for the guardian consent, and know
 that once it is applied, an older copy of the app can no longer link a new
 athlete: the database refuses `claim_participant` and `join_team` without a
@@ -486,6 +489,21 @@ parent or guardian consents to. The athlete-ticked box was not that.
 That is outside Indonesia, so the notice says so and asks for it as its own
 statement (`cross_border`). The web app's static files are on Vercel; no
 analytics or other processor receives athlete data.
+
+### The rocket race: team_fuel
+
+Added 4 December 2026, migration `20261204000002_team_fuel`, for Theo's
+rocket race. One security definer function, in the mould of
+`team_leaderboard`: for each athlete on the caller's own squad, a first name
+and three counts -- weeks with a check-in in `weekly_logs`, weeks whose
+challenge is in `challenge_completions` on or before `p_today`, and whether a
+row is in `programme_reflections`. Never an answer, a food or a measurement:
+the function reads that the rows exist and nothing in them. Athletes whose
+guardian consent is withdrawn are left out (the leaderboard does not yet do
+the same). `anon` cannot call it. App tier; nothing is added to the
+research tables or the export. The app reads it with
+`fetchTeamFuel` in `mobile/src/lib/fuel.ts`, and hides the race if the
+function is missing, so the OTA update can go out before or after it.
 
 ### consent_ack_at is not consent_signed
 
