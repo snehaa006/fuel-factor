@@ -18,6 +18,7 @@ import { ProteinBar } from '@/components/protein-bar';
 import { ProgrammeGate } from '@/components/programme-gate';
 import { PushButton } from '@/components/push-button';
 import { RecallPrompt } from '@/components/recall-prompt';
+import { ScheduleToday } from '@/components/schedule-today';
 import { SessionTimes } from '@/components/session-times';
 import { SidebarButton } from '@/components/sidebar';
 import { StreakChip } from '@/components/streak-chip';
@@ -354,6 +355,9 @@ export function TodayView({
             participantId={data.participantId}
             onOpen={() => router.push('/reflection')}
           />
+          {/* The calendar's sessions and matches, with the meal plan on their
+              clock. Takes no space on a day with neither. */}
+          <ScheduleToday today={date} />
         </View>
 
         <View style={{ marginTop: spacing['space-6'] }}>

@@ -3,6 +3,7 @@ import { isCoach } from './coach';
 import { messageOf } from './errors';
 import { supabase } from './supabase';
 import { EMAIL_REDIRECT_URL } from './supabase-config';
+import { clearReminders } from './reminders';
 
 /**
  * Who is signed in, and as what.
@@ -107,6 +108,8 @@ export async function signInAthlete(email: string, password: string): Promise<vo
 }
 
 export async function signOut(): Promise<void> {
+  // The next person on this phone must not get this athlete's meal reminders.
+  await clearReminders();
   const { error } = await supabase.auth.signOut();
   if (error) throw new AccountError(messageOf(error));
 }

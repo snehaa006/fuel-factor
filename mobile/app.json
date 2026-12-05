@@ -34,6 +34,12 @@
         }
       ],
       [
+        "expo-notifications",
+        {
+          "color": "#f6aa32"
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "Fuel Factor asks for a photo only when you choose to add one to a weekly challenge. Photos stay private to your account.",

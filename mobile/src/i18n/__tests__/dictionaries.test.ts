@@ -114,6 +114,9 @@ describe('the Indonesian dictionary', () => {
         '.rocket.fuelShort',
         '.rocket.orbitCaps',
         '.scales.stepperValue',
+        // A time window and a reminder's title: a kind, a time and a name, no words.
+        '.schedule.reminderTitle',
+        '.schedule.window',
         '.session.value',
         '.streak.dayInitials.6',
       ].sort()

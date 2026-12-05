@@ -14,7 +14,7 @@ flag, profile or script can produce a build that draws from sample data.
 | **Web app**, <https://fuel-factor-expo-go.vercel.app> | `main`, the real app, opened in any phone's or laptop's browser. **The demo build**: a release build, no dev menu, nothing to install. Deployed by Vercel on every push to `main` |
 | **Expo Go route**, same host | `main`, for Expo Go only (`exps://fuel-factor-expo-go.vercel.app`). A developer tool: shake opens Expo Go's menu |
 | **Confirmation page**, Vercel `fuel-factor` | Where the sign-up email lands. Static, one file |
-| **Supabase** `nprvrlpkdrgckzceyryc` | 29 of the repo's 30 migrations (parental consent and the rocket race applied 5 December); all four weeks, badges, the food database; the pitch's demo squad, Jakarta Youth Football (see `supabase/README.md`). **Not yet applied:** `20261205000001_food_composition` and seed `0026` (TKPI 2017 and micronutrients, on the branch only) |
+| **Supabase** `nprvrlpkdrgckzceyryc` | 29 of the repo's 31 migrations (parental consent and the rocket race applied 5 December); all four weeks, badges, the food database; the pitch's demo squad, Jakarta Youth Football (see `supabase/README.md`). **Not yet applied:** `20261205000001_food_composition` and seed `0026` (TKPI 2017 and micronutrients), and `20261206000001_training_calendar` (the schedule), both on the branch only |
 
 Both phone channels were last published on **5 December 2026 from
 `3044025` on `main`**: **parental consent in the app (UU PDP 2022), the
@@ -84,9 +84,15 @@ Builds for this project live at
 
 <https://expo.dev/artifacts/eas/m9WbHnG3XIIkiklCHKe6FK0yG51ogzg6l56Z2em6N7g.apk>
 
-It was built on channel `share` and **does not need rebuilding**: the `share`
-branch carries the real app, so every install picks it up on its next launch
-(sometimes the one after). A rebuild is only needed when native code changes.
+It was built on channel `share` and picks up every update on its next launch
+(sometimes the one after): the `share` branch carries the real app. A rebuild
+is only needed when native code changes, and **the meal reminders are the
+first change that does** (step 35 in `SESSION-HANDOFF.md`): they use
+`expo-notifications`, which this APK does not carry. Updated over the air,
+it still gets the calendar and the meal plan, and the Schedule screen says
+"Reminders need the newest Fuel Factor app" where the switch would be. A new
+APK from the `share` profile carries the module; hand out its link in place
+of this one.
 
 ### It is 106 MB, and it does not have to be
 

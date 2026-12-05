@@ -76,6 +76,12 @@ export function AppSidebar({
             onPress: () => router.push('/meals'),
           },
           {
+            key: 'schedule',
+            label: m.schedule,
+            detail: m.scheduleDetail,
+            onPress: () => router.push('/schedule'),
+          },
+          {
             key: 'gaps',
             label: m.gaps,
             detail: m.gapsDetail,

@@ -33,12 +33,16 @@ import { Appearance, Platform } from 'react-native';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type Language = 'en' | 'id';
+/** Meal reminders on the phone (`reminders.ts`). Off until the athlete turns them on. */
+export type RemindersPreference = 'on' | 'off';
 
 export const THEME_PREFERENCES: readonly ThemePreference[] = ['system', 'light', 'dark'];
 export const LANGUAGES: readonly Language[] = ['en', 'id'];
+export const REMINDERS_PREFERENCES: readonly RemindersPreference[] = ['on', 'off'];
 
 const THEME_KEY = 'fuel-factor.theme';
 const LANGUAGE_KEY = 'fuel-factor.language';
+const REMINDERS_KEY = 'fuel-factor.reminders';
 
 /**
  * The phone's own language, as far as the app speaks it.
@@ -132,6 +136,7 @@ function applyNativeScheme(preference: ThemePreference) {
 
 const theme = persisted<ThemePreference>(THEME_KEY, THEME_PREFERENCES, () => 'system', applyNativeScheme);
 const language = persisted<Language>(LANGUAGE_KEY, LANGUAGES, deviceLanguage);
+const reminders = persisted<RemindersPreference>(REMINDERS_KEY, REMINDERS_PREFERENCES, () => 'off');
 
 /** Follow the phone, or always light, or always dark. */
 export function themePreference(): ThemePreference {
@@ -159,9 +164,22 @@ export function useLanguage(): Language {
   return useSyncExternalStore(language.subscribe, language.get, language.get);
 }
 
-/** Read both back. Resolves once, before the first screen draws. */
+/** Whether the athlete asked for meal reminders on this phone. */
+export function remindersPreference(): RemindersPreference {
+  return reminders.get();
+}
+
+export function setRemindersPreference(next: RemindersPreference): void {
+  reminders.set(next);
+}
+
+export function useRemindersPreference(): RemindersPreference {
+  return useSyncExternalStore(reminders.subscribe, reminders.get, reminders.get);
+}
+
+/** Read them back. Resolves once, before the first screen draws. */
 export async function restorePreferences(): Promise<void> {
-  await Promise.all([theme.restore(), language.restore()]);
+  await Promise.all([theme.restore(), language.restore(), reminders.restore()]);
 }
 
 /**
@@ -171,4 +189,5 @@ export async function restorePreferences(): Promise<void> {
 export function resetPreferencesForTests(): void {
   theme.reset('system');
   language.reset('en');
+  reminders.reset('off');
 }

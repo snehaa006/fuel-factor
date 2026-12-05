@@ -39,6 +39,17 @@ export type Database = {
         Update: { code?: string; created_at?: string; criterion?: Database['public']['Enums']['badge_criterion']; description?: string; id?: string; name?: string; position?: number; threshold?: number };
         Relationships: [];
       };
+      calendar_events: {
+        // 20261206000001: training sessions and matches with times. A squad
+        // event (team_id) or an athlete's own (participant_id), never both.
+        Row: { created_at: string; ends_at: string | null; event_date: string; id: string; kind: 'training' | 'match'; participant_id: string | null; series_id: string | null; starts_at: string; team_id: string | null; title: string | null; updated_at: string };
+        Insert: { created_at?: string; ends_at?: string | null; event_date: string; id?: string; kind: 'training' | 'match'; participant_id?: string | null; series_id?: string | null; starts_at: string; team_id?: string | null; title?: string | null; updated_at?: string };
+        Update: { created_at?: string; ends_at?: string | null; event_date?: string; id?: string; kind?: 'training' | 'match'; participant_id?: string | null; series_id?: string | null; starts_at?: string; team_id?: string | null; title?: string | null; updated_at?: string };
+        Relationships: [
+          { foreignKeyName: 'calendar_events_team_id_fkey'; columns: ['team_id']; isOneToOne: false; referencedRelation: 'teams'; referencedColumns: ['id'] },
+          { foreignKeyName: 'calendar_events_participant_id_fkey'; columns: ['participant_id']; isOneToOne: false; referencedRelation: 'participants'; referencedColumns: ['id'] },
+        ];
+      };
       challenge_completions: {
         Row: { challenge_id: string; completed_on: string; created_at: string; id: string; participant_id: string; photo_path: string | null };
         Insert: { challenge_id: string; completed_on: string; created_at?: string; id?: string; participant_id: string; photo_path?: string | null };
