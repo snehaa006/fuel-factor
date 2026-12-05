@@ -29,6 +29,14 @@ jest.mock('@/lib/use-programme', () => ({
 }));
 
 jest.mock('@/lib/use-foods', () => ({ useParticipantId: () => 'p-theo' }));
+
+// The rocket: what the screen asks of it, and a launch it can be handed.
+const mockCheck = jest.fn((_reason: string) => Promise.resolve());
+const mockDismiss = jest.fn();
+let mockLaunch: { reason: 'week' | 'goal' | 'reflection'; from: number; to: number } | null = null;
+jest.mock('@/lib/use-fuel-launch', () => ({
+  useFuelLaunch: () => ({ launch: mockLaunch, check: mockCheck, dismiss: mockDismiss }),
+}));
 jest.mock('@/lib/use-meal-challenge', () => ({ useMealChallenge: () => ({ status: 'none' }) }));
 
 const mockWeeks = [1, 2, 3, 4].map((n) => ({
@@ -50,7 +58,15 @@ jest.mock('@/lib/use-learn', () => ({
       (key === '' ? [] : key.split(',').map(Number)).map((w) => [w, mockCards[w] ?? []])
     ),
   }),
-  useWeek: (week: number) => ({
+  useWeek: (week: number, _participantId: string | null, onChallengeDone?: () => void) => {
+    mockChallengeDone = onChallengeDone;
+    return mockWeekState(week);
+  },
+}));
+
+let mockChallengeDone: (() => void) | undefined;
+function mockWeekState(week: number) {
+  return {
     status: 'ready',
     detail: {
       week: mockWeeks[week - 1],
@@ -66,8 +82,8 @@ jest.mock('@/lib/use-learn', () => ({
     uploading: false,
     photoError: null,
     reportPhotoError: jest.fn(),
-  }),
-}));
+  };
+}
 
 // The check-in's data hooks; the pure helpers stay real.
 let mockChecked: number[] = [];
@@ -104,6 +120,8 @@ beforeEach(async () => {
   };
   mockExisting = null;
   mockLogs = null;
+  mockLaunch = null;
+  mockChallengeDone = undefined;
   await AsyncStorage.clear();
 });
 
@@ -153,6 +171,27 @@ describe('a week that has not opened', () => {
     expect(screen.getByTestId('week-locked')).toHaveTextContent('Week 3 is not open yet');
     expect(screen.getByText(/Wed 11 Nov/)).toBeTruthy();
     expect(screen.queryByTestId('lesson-next')).toBeNull();
+  });
+});
+
+describe('the week’s challenge fuels the rocket', () => {
+  beforeEach(() => {
+    mockParams = { week: '1' };
+  });
+
+  it('asks for a launch once the database has taken the challenge', async () => {
+    await render(<Week />);
+    expect(mockChallengeDone).toBeDefined();
+    await act(async () => mockChallengeDone?.());
+    expect(mockCheck).toHaveBeenCalledWith('goal');
+  });
+
+  it('draws the launch over the week', async () => {
+    mockLaunch = { reason: 'goal', from: 0, to: 1 };
+    await render(<Week />);
+    expect(screen.getByTestId('rocket-launch-reason')).toHaveTextContent('Challenge done');
+    await act(async () => fireEvent.press(screen.getByTestId('rocket-launch-close')));
+    expect(mockDismiss).toHaveBeenCalled();
   });
 });
 
@@ -247,6 +286,30 @@ describe('the Sunday check-in', () => {
       notes: null,
     });
     expect(screen.getByTestId('checkin-thanks')).toHaveTextContent('Week 1 is in.');
+  });
+
+  it('fuels the rocket once the week is in', async () => {
+    await render(<WeekCheckIn />);
+    await fillAll();
+    await act(async () => fireEvent.press(screen.getByTestId('checkin-send')));
+    expect(mockCheck).toHaveBeenCalledWith('week');
+  });
+
+  it('fuels nothing when the save is refused', async () => {
+    mockSave.mockRejectedValueOnce(new Error('permission denied'));
+    await render(<WeekCheckIn />);
+    await fillAll();
+    await act(async () => fireEvent.press(screen.getByTestId('checkin-send')));
+    expect(mockCheck).not.toHaveBeenCalled();
+  });
+
+  it('launches the rocket over the thanks, and goes on to the race', async () => {
+    mockLaunch = { reason: 'week', from: 2, to: 3 };
+    await render(<WeekCheckIn />);
+    expect(screen.getByTestId('rocket-launch-reason')).toHaveTextContent('Week checked in');
+    await act(async () => fireEvent.press(screen.getByTestId('rocket-launch-see-race')));
+    expect(mockDismiss).toHaveBeenCalled();
+    expect(mockPush).toHaveBeenCalledWith('/team');
   });
 
   it('starts from the week’s daily logs and says so', async () => {

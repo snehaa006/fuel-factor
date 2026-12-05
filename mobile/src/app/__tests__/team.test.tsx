@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react-native';
 
 import Team, { ordinal } from '@/app/team';
 import { DEMO_BADGES } from '@/lib/__fixtures__/today';
+import { rankFuel, type FuelRow, type RankedFuel } from '@/lib/fuel';
 import { rank, type Leaderboard } from '@/lib/team';
 import { useTeam, type TeamView } from '@/lib/use-team';
 
@@ -22,7 +23,17 @@ function board(over: Partial<Leaderboard> = {}): Leaderboard {
 
 /** The whole screen's data, with the week's board overridable on its own. */
 function view(week: Partial<Leaderboard> = {}, over: Partial<TeamView> = {}): TeamView {
-  return { week: board(week), monthMvp: ['Jeongho'], badges: DEMO_BADGES, ...over };
+  return { week: board(week), monthMvp: ['Jeongho'], badges: DEMO_BADGES, fuel: null, ...over };
+}
+
+/** The squad's rockets: Jeongho 6, Theo (this phone) 4, Jacob 1. */
+function race(over: Partial<FuelRow>[] = []): RankedFuel[] {
+  const rows: FuelRow[] = [
+    { participantCode: 'J-01', name: 'Jeongho', weeks: 3, goals: 3, reflected: false, isMe: false },
+    { participantCode: 'T-01', name: 'Theo', weeks: 2, goals: 2, reflected: false, isMe: true },
+    { participantCode: 'JA-01', name: 'Jacob', weeks: 1, goals: 0, reflected: false, isMe: false },
+  ];
+  return rankFuel(rows.map((r, i) => ({ ...r, ...over[i] })));
 }
 
 beforeEach(() => {
@@ -185,6 +196,72 @@ describe('badges on the team screen', () => {
     mockUseTeam.mockReturnValue({ status: 'ready', view: view({}, { badges: [] }) });
     await render(<Team />);
     expect(screen.queryByTestId('badge-count')).toBeNull();
+  });
+});
+
+describe('the rocket race', () => {
+  it('is not drawn when it could not be read', async () => {
+    await render(<Team />);
+    expect(screen.queryByTestId('rocket-section')).toBeNull();
+    // The leaderboard does not depend on it.
+    expect(screen.getByTestId('row-J-01-position')).toHaveTextContent('1');
+  });
+
+  it('is drawn above the leaderboard, with what it is for', async () => {
+    mockUseTeam.mockReturnValue({ status: 'ready', view: view({}, { fuel: race() }) });
+    await render(<Team />);
+    expect(screen.getByTestId('rocket-section')).toBeTruthy();
+    expect(screen.getByText('ROCKET RACE')).toBeTruthy();
+    expect(screen.getByText('Who is flying highest?')).toBeTruthy();
+    expect(screen.getByTestId('rocket-race')).toBeTruthy();
+  });
+
+  it('names the highest rocket', async () => {
+    mockUseTeam.mockReturnValue({ status: 'ready', view: view({}, { fuel: race() }) });
+    await render(<Team />);
+    expect(screen.getByTestId('rocket-highest-name')).toHaveTextContent('Jeongho');
+    expect(screen.getByText('HIGHEST ROCKET')).toBeTruthy();
+  });
+
+  it('shares a shared lead', async () => {
+    mockUseTeam.mockReturnValue({
+      status: 'ready',
+      view: view({}, { fuel: race([{}, { weeks: 3, goals: 3 }]) }),
+    });
+    await render(<Team />);
+    expect(screen.getByTestId('rocket-highest-name')).toHaveTextContent('Jeongho & Theo');
+    expect(screen.getByText('HIGHEST ROCKETS')).toBeTruthy();
+  });
+
+  it('crowns nobody while every rocket is on the pad', async () => {
+    const empty = { weeks: 0, goals: 0 };
+    mockUseTeam.mockReturnValue({ status: 'ready', view: view({}, { fuel: race([empty, empty, empty]) }) });
+    await render(<Team />);
+    expect(screen.queryByTestId('rocket-highest')).toBeNull();
+    expect(screen.getByTestId('rocket-none')).toHaveTextContent(/launch pad/);
+    expect(screen.getByTestId('rocket-standing')).toHaveTextContent(/Your rocket is on the launch pad/);
+  });
+
+  it('tells the athlete where their rocket is, and what fuelled it', async () => {
+    mockUseTeam.mockReturnValue({ status: 'ready', view: view({}, { fuel: race() }) });
+    await render(<Team />);
+    expect(screen.getByTestId('rocket-standing')).toHaveTextContent('Your rocket is 2nd, with 4 of 9 fuel.');
+    expect(screen.getByTestId('rocket-sources')).toHaveTextContent('2 weeks · 2 challenges');
+  });
+
+  it('says how to add fuel, and that food is never counted', async () => {
+    mockUseTeam.mockReturnValue({ status: 'ready', view: view({}, { fuel: race() }) });
+    await render(<Team />);
+    expect(screen.getByTestId('rocket-how')).toHaveTextContent(/Sunday check-in/);
+    expect(screen.getByTestId('rocket-how')).toHaveTextContent(/challenge/);
+    expect(screen.getByTestId('rocket-how')).toHaveTextContent(/reflection/);
+    expect(screen.getByTestId('rocket-basis')).toHaveTextContent(/never what you eat/);
+  });
+
+  it('is not drawn for an account on no squad', async () => {
+    mockUseTeam.mockReturnValue({ status: 'ready', view: view({}, { fuel: [] }) });
+    await render(<Team />);
+    expect(screen.queryByTestId('rocket-section')).toBeNull();
   });
 });
 

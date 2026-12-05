@@ -14,11 +14,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { longDate, shortDate } from '@/components/calendar';
 import { PushButton } from '@/components/push-button';
 import { RatingScale } from '@/components/rating-scale';
+import { RocketLaunch } from '@/components/rocket-launch';
 import { ScaleGuide } from '@/components/scale-guide';
 import { UrineScale } from '@/components/urine-scale';
 import { useStrings } from '@/i18n';
 import { useContent } from '@/i18n/content';
 import { localised, messageOf } from '@/lib/errors';
+import { useFuelLaunch } from '@/lib/use-fuel-launch';
 import { useParticipantId } from '@/lib/use-foods';
 import { useWeeks } from '@/lib/use-learn';
 import { useProgramme } from '@/lib/use-programme';
@@ -71,6 +73,7 @@ export default function WeekCheckIn() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [guide, setGuide] = useState(false);
+  const rocket = useFuelLaunch();
 
   const frame = (children: React.ReactNode) => (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
@@ -87,6 +90,14 @@ export default function WeekCheckIn() {
         <View style={{ marginTop: spacing['space-4'], gap: spacing['space-6'] }}>{children}</View>
       </ScrollView>
       {guide && <ScaleGuide scale="urine" onClose={() => setGuide(false)} />}
+      <RocketLaunch
+        launch={rocket.launch}
+        onClose={rocket.dismiss}
+        onSeeRace={() => {
+          rocket.dismiss();
+          router.push('/team');
+        }}
+      />
     </SafeAreaView>
   );
 
@@ -154,6 +165,9 @@ export default function WeekCheckIn() {
     try {
       await state.save(toRow(participantId, week, theme, form));
       setSent(true);
+      // A first check-in for the week fuels the rocket. After the thanks, never
+      // instead of it: the launch is silent if it cannot tell.
+      void rocket.check('week');
     } catch (e) {
       setError(localised(messageOf(e), t));
     } finally {

@@ -7,9 +7,11 @@ import { MealChallengeCard } from '@/components/meal-challenge-card';
 import { ChallengePhoto } from '@/components/challenge-photo';
 import { LessonCard } from '@/components/lesson-card';
 import { PushButton } from '@/components/push-button';
+import { RocketLaunch } from '@/components/rocket-launch';
 import { EducationNote } from '@/components/safeguard-notes';
 import { todayIso } from '@/lib/today';
 import { deckWeek } from '@/lib/food';
+import { useFuelLaunch } from '@/lib/use-fuel-launch';
 import { useMealChallenge } from '@/lib/use-meal-challenge';
 import { useParticipantId } from '@/lib/use-foods';
 import { useWeek } from '@/lib/use-learn';
@@ -46,7 +48,9 @@ export default function Week() {
   const t = useStrings();
   const content = useContent();
 
-  const state = useWeek(weekNumber, participantId);
+  const rocket = useFuelLaunch();
+  // A week's challenge done for the first time fuels the rocket.
+  const state = useWeek(weekNumber, participantId, () => void rocket.check('goal'));
   const checked = useMealChallenge(Number.isInteger(weekNumber) ? weekNumber : undefined);
   const programme = useProgramme();
   const today = todayIso();
@@ -272,6 +276,14 @@ export default function Week() {
 
         <EducationNote testID="week-education" />
       </ScrollView>
+      <RocketLaunch
+        launch={rocket.launch}
+        onClose={rocket.dismiss}
+        onSeeRace={() => {
+          rocket.dismiss();
+          router.push('/team');
+        }}
+      />
     </SafeAreaView>
   );
 }

@@ -5,8 +5,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BadgeGrid } from '@/components/badge-grid';
 import { MascotBanner } from '@/components/mascot-banner';
 import { LeaderboardRow } from '@/components/leaderboard-row';
+import { RoundelArt, type Roundel } from '@/components/rocket-art';
+import { RocketRace } from '@/components/rocket-race';
 import { TeamCodeCard } from '@/components/team-code-card';
 import { earnedCount } from '@/lib/badges';
+import { FUEL_MAX, highest, type RankedFuel } from '@/lib/fuel';
 import { badgeCue } from '@/lib/mascot-copy';
 import { MONTH_DAYS, myRow } from '@/lib/team';
 import { useTeam } from '@/lib/use-team';
@@ -76,7 +79,18 @@ export default function Team() {
           {/* No team name invented when the row has not loaded one. */}
           {board.teamName ?? t.team.yourTeam}
         </Text>
-        <Text testID="team-window" style={[typography['body-m'], { color: colors['ink-muted'] }]}>
+
+        {/* The rocket race first: it is the board Theo asked for to see who
+            is best, and it is ranked on finishing the programme. */}
+        {view.fuel !== null && view.fuel.length > 0 && <RaceSection rows={view.fuel} />}
+
+        <Text
+          testID="team-window"
+          style={[
+            typography['body-m'],
+            { color: colors['ink-muted'], marginTop: view.fuel?.length ? spacing['space-12'] : 0 },
+          ]}
+        >
           {t.team.rankedOver(board.windowDays)}
         </Text>
 
@@ -224,6 +238,101 @@ export default function Team() {
   );
 }
 
+/** One roundel from the board for each way of adding fuel. */
+const HOW_ROUNDELS: Roundel[] = ['bolt', 'leaf', 'sprout'];
+
+/**
+ * The rocket race: who leads, the rockets, where the athlete stands and how
+ * to climb. Theo, 3 December 2026: "Every time you complete a week or
+ * reflection or goal you add fuel to the rocket. Making it blast higher.
+ * That can be the way of seeing who is the best."
+ */
+function RaceSection({ rows }: { rows: RankedFuel[] }) {
+  const { colors, radius, spacing, typography } = useTheme();
+  const t = useStrings();
+  const leaders = highest(rows);
+  const me = rows.find((r) => r.isMe) ?? null;
+
+  return (
+    <View testID="rocket-section" style={{ marginTop: spacing['space-6'], gap: spacing['space-3'] }}>
+      <View style={{ gap: 2 }}>
+        <Text style={[typography.label, { color: colors['cabai-deep'] }]}>{t.rocket.raceCaps}</Text>
+        <Text style={[typography['heading-l'], { color: colors.ink }]}>{t.rocket.raceTitle}</Text>
+        <Text style={[typography['body-m'], { color: colors['ink-muted'] }]}>{t.rocket.raceLead}</Text>
+      </View>
+
+      {/* Who is flying highest, in words, before the picture. Shared is
+          shared, and nobody leads on an empty tank. */}
+      {leaders.length > 0 ? (
+        <View
+          testID="rocket-highest"
+          style={{
+            backgroundColor: colors['pisang-tint'],
+            borderRadius: radius['radius-lg'],
+            padding: spacing['space-4'],
+            gap: 4,
+          }}
+        >
+          <Text style={[typography.label, { color: colors['ink-muted'] }]}>
+            {leaders.length > 1 ? t.rocket.highestShared : t.rocket.highest}
+          </Text>
+          <Text testID="rocket-highest-name" style={[typography['heading-l'], { color: colors['pisang-deep'] }]}>
+            {leaders.join(' & ')}
+          </Text>
+        </View>
+      ) : (
+        <Text testID="rocket-none" style={[typography['body-m'], { color: colors['ink-muted'] }]}>
+          {t.rocket.noLaunchYet}
+        </Text>
+      )}
+
+      <RocketRace rows={rows} />
+
+      {me !== null && (
+        <View style={{ gap: 2, marginTop: spacing['space-2'] }}>
+          <Text
+            testID="rocket-standing"
+            style={[typography['body-m'], { color: colors.ink, textAlign: 'center' }]}
+          >
+            {me.fuel === 0
+              ? t.rocket.myEmpty
+              : t.rocket.myStanding(t.team.ordinal(me.position), me.fuel, FUEL_MAX)}
+          </Text>
+          {me.fuel > 0 && (
+            <Text
+              testID="rocket-sources"
+              style={[typography['body-s'], { color: colors['ink-muted'], textAlign: 'center' }]}
+            >
+              {t.rocket.sources(me.weeks, me.goals, me.reflected)}
+            </Text>
+          )}
+        </View>
+      )}
+
+      <View
+        testID="rocket-how"
+        style={{
+          backgroundColor: colors['surface-raised'],
+          borderRadius: radius['radius-lg'],
+          padding: spacing['space-4'],
+          gap: spacing['space-2'],
+        }}
+      >
+        <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.rocket.howCaps}</Text>
+        {t.rocket.how.map((line, i) => (
+          <View key={line} style={styles.howRow}>
+            <RoundelArt kind={HOW_ROUNDELS[i] ?? 'bolt'} size={22} />
+            <Text style={[typography['body-m'], { color: colors.ink, flex: 1 }]}>{line}</Text>
+          </View>
+        ))}
+        <Text testID="rocket-basis" style={[typography['body-s'], { color: colors['ink-faint'] }]}>
+          {t.rocket.basis}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
 /** 1st, 2nd, 3rd. Shared positions read the same, which is correct. */
 export function ordinal(n: number): string {
   const rest = n % 100;
@@ -236,4 +345,5 @@ const styles = StyleSheet.create({
   centre: { alignItems: 'center', justifyContent: 'center' },
   content: { paddingBottom: 48 },
   badgeHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  howRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

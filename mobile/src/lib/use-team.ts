@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { award, fetchBadges, fetchStats, type EarnedBadge } from './badges';
 import { messageOf } from './errors';
+import { fetchTeamFuel, type RankedFuel } from './fuel';
 import { fetchLeaderboard, fetchMvp, MONTH_DAYS, type Leaderboard } from './team';
 import { loggingAsOf } from './programme';
 import { fetchProgrammeStart } from './programme-start';
@@ -13,6 +14,13 @@ export type TeamView = {
   monthMvp: string[];
   /** The athlete's own badges, earned and not. */
   badges: EarnedBadge[];
+  /**
+   * The rocket race, highest first, or null when it could not be read. Null
+   * hides the race rather than failing the screen: the leaderboard is the
+   * older and steadier of the two, and a phone that has the race before the
+   * database has `team_fuel` must still show it.
+   */
+  fuel: RankedFuel[] | null;
 };
 
 export type TeamState =
@@ -29,7 +37,7 @@ export function useTeam(): TeamState {
   useEffect(() => {
     let active = true;
 
-    // Four independent reads. The badges are the athlete's own rows and need
+    // Five independent reads. The badges are the athlete's own rows and need
     // no function; only the two boards do. The boards end on the programme's
     // last day once the four weeks are over.
     fetchProgrammeStart()
@@ -40,13 +48,14 @@ export function useTeam(): TeamState {
           fetchMvp(today, MONTH_DAYS),
           fetchBadges(),
           fetchStats(today),
+          fetchTeamFuel(today).catch(() => null),
         ]);
       })
-      .then(([week, monthMvp, badges, stats]) => {
+      .then(([week, monthMvp, badges, stats, fuel]) => {
         if (!active) return;
         setState({
           status: 'ready',
-          view: { week, monthMvp, badges: award(badges, stats) },
+          view: { week, monthMvp, badges: award(badges, stats), fuel },
         });
       })
       .catch((error) => active && setState({ status: 'error', message: messageOf(error) }));

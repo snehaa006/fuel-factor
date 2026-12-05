@@ -29,6 +29,11 @@ jest.mock('@/lib/use-programme', () => ({
 
 jest.mock('@/lib/use-foods', () => ({ useParticipantId: () => 'p-theo' }));
 
+const mockCheck = jest.fn((_reason: string) => Promise.resolve());
+jest.mock('@/lib/use-fuel-launch', () => ({
+  useFuelLaunch: () => ({ launch: null, check: mockCheck, dismiss: jest.fn() }),
+}));
+
 let mockState: ReflectionState = { status: 'ready', reflection: null };
 const mockSave = jest.fn((_row: unknown) => Promise.resolve());
 jest.mock('@/lib/reflection', () => ({
@@ -118,6 +123,8 @@ describe('the screen', () => {
       feedback: null,
     });
     expect(screen.getByTestId('reflection-thanks')).toBeTruthy();
+    // The last load of fuel.
+    expect(mockCheck).toHaveBeenCalledWith('reflection');
   });
 
   it('edits a reflection already sent', async () => {

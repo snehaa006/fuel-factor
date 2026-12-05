@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PushButton } from '@/components/push-button';
 import { RatingScale } from '@/components/rating-scale';
+import { RocketLaunch } from '@/components/rocket-launch';
 import { useStrings } from '@/i18n';
 import { localised, messageOf } from '@/lib/errors';
 import {
@@ -24,6 +25,7 @@ import {
   useReflection,
   type ReflectionAnswers,
 } from '@/lib/reflection';
+import { useFuelLaunch } from '@/lib/use-fuel-launch';
 import { useParticipantId } from '@/lib/use-foods';
 import { useProgramme } from '@/lib/use-programme';
 import { useTheme } from '@/theme';
@@ -49,6 +51,7 @@ export default function ReflectionScreen() {
   const [saving, setSaving] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const rocket = useFuelLaunch();
 
   const frame = (children: React.ReactNode) => (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
@@ -64,6 +67,14 @@ export default function ReflectionScreen() {
         </Text>
         <View style={{ marginTop: spacing['space-4'], gap: spacing['space-6'] }}>{children}</View>
       </ScrollView>
+      <RocketLaunch
+        launch={rocket.launch}
+        onClose={rocket.dismiss}
+        onSeeRace={() => {
+          rocket.dismiss();
+          router.push('/team');
+        }}
+      />
     </SafeAreaView>
   );
 
@@ -118,6 +129,8 @@ export default function ReflectionScreen() {
     try {
       await state.save(toReflectionRow(participantId, form));
       setSent(true);
+      // The reflection is the last load of fuel. Silent if it cannot tell.
+      void rocket.check('reflection');
     } catch (e) {
       setError(localised(messageOf(e), t));
     } finally {

@@ -421,3 +421,66 @@ describe('the week 3 and 4 advice carries the decks’ words and nothing else', 
     expect(advice).not.toMatch(/Theo|Nathan|Jeongho|Jacob|Joel|Budi/);
   });
 });
+
+describe('the rocket race counts what was finished, never food or bodies', () => {
+  const fuelSql = read('supabase/migrations/20261204000002_team_fuel.sql');
+  const fuelCode = fuelSql
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('--'))
+    .join('\n');
+
+  function returnedColumns(): string[] {
+    const body = /returns table \(([\s\S]*?)\n\)/.exec(fuelSql)?.[1] ?? '';
+    return body
+      .split('\n')
+      .map((line) => line.trim().split(/\s/)[0])
+      .filter((name) => /^[a-z_]+$/.test(name));
+  }
+
+  it('returns a first name and three counts, and nothing else', () => {
+    expect(returnedColumns()).toEqual(['participant_code', 'name', 'weeks', 'goals', 'reflected', 'is_me']);
+  });
+
+  it('reads only the three things that fuel a rocket', () => {
+    const tables = [...fuelCode.matchAll(/from public\.([a-z_]+)/g)].map((m) => m[1]);
+    expect([...new Set(tables)].sort()).toEqual([
+      'challenge_completions',
+      'participant_profiles',
+      'programme_reflections',
+      'weekly_logs',
+    ]);
+    for (const column of ['weight_kg', 'height_cm', 'waist_cm', 'muac_cm', 'calf_cm', 'kcal', 'log_items']) {
+      expect(`${column}: absent`).toBe(fuelCode.includes(column) ? `${column}: PRESENT` : `${column}: absent`);
+    }
+  });
+
+  it('counts no answer an athlete wrote, only that it is in', () => {
+    // The check-in and reflection answers are research data a teammate must
+    // never see; the race needs to know they exist and nothing more.
+    expect(fuelCode).toMatch(/count\(distinct wl\.week\)/);
+    expect(fuelCode).toMatch(/exists \(select 1 from public\.programme_reflections/);
+    expect(fuelCode).not.toMatch(/wl\.(?!week\b|participant_id\b)[a-z_]+/);
+    expect(fuelCode).not.toMatch(/pr\.(?!participant_id\b)[a-z_]+/);
+  });
+
+  it('is scoped to the caller’s own team and leaves out withdrawn consent', () => {
+    expect(fuelCode).toContain('private.current_participant_id()');
+    expect(fuelCode).toMatch(/my_team/);
+    expect(fuelCode).toContain('not private.consent_withdrawn(p.id)');
+    expect(fuelCode).not.toContain('p_join_code');
+  });
+
+  it('counts a challenge only on or before the caller’s today', () => {
+    expect(fuelCode).toMatch(/cc\.completed_on <= coalesce\(p_today, current_date\)/);
+  });
+
+  it('gives anon no access to it', () => {
+    expect(fuelSql).toMatch(/revoke all on function public\.team_fuel\(date\) from public, anon/);
+    expect(fuelSql).toMatch(/grant execute on function public\.team_fuel\(date\) to authenticated/);
+    expect(fuelCode).toMatch(/security definer\s+set search_path = ''/);
+  });
+
+  it('writes nothing', () => {
+    expect(fuelCode).not.toMatch(/\binsert into\b|\bupdate\b|\bdelete from\b|\balter table\b/i);
+  });
+});

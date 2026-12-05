@@ -104,6 +104,9 @@ describe('the Indonesian dictionary', () => {
         '.mascot.fuelFactor',
         '.nudge.domains.protein',
         '.recall.macros.protein_g',
+        // "ORBIT" is the Indonesian word too, and "4/9" is a number.
+        '.rocket.fuelShort',
+        '.rocket.orbitCaps',
         '.scales.stepperValue',
         '.session.value',
         '.streak.dayInitials.6',
