@@ -601,3 +601,61 @@ describe('the food composition is TKPI 2017 and named USDA records, and invents 
     );
   });
 });
+
+describe('the training calendar is the squad’s and the athlete’s own, and never research data', () => {
+  const calendarSql = read('supabase/migrations/20261206000001_training_calendar.sql');
+  const calendarCode = calendarSql
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('--'))
+    .join('\n');
+
+  const policies = [
+    ...calendarCode.matchAll(
+      /create policy "([^"]+)" on public\.calendar_events\s+for (\w+) to (\w+)\s+using \(([\s\S]*?)\)(?:\s+with check \(([\s\S]*?)\))?;/g
+    ),
+  ].map((m) => ({ name: m[1], command: m[2], role: m[3], using: m[4], check: m[5] ?? null }));
+
+  it('has row level security on, and gives anon nothing', () => {
+    expect(calendarCode).toMatch(/alter table public\.calendar_events enable row level security/);
+    expect(calendarCode).toMatch(/revoke all on public\.calendar_events from anon/);
+    for (const p of policies) expect(p.role).toBe('authenticated');
+    for (const fn of ['coaches_team\\(uuid\\)', 'current_team_id\\(\\)']) {
+      expect(calendarSql).toMatch(new RegExp(`revoke all on function private\\.${fn} from public, anon`));
+    }
+    expect(calendarCode.match(/security definer set search_path = ''/g)).toHaveLength(2);
+  });
+
+  it('belongs to a team or to one athlete, never both and never neither', () => {
+    expect(calendarCode).toMatch(/check \(\(team_id is null\) <> \(participant_id is null\)\)/);
+    expect(calendarCode).toMatch(/check \(ends_at is null or ends_at > starts_at\)/);
+  });
+
+  it('lets a coach read and write their own team’s, and never an athlete’s own', () => {
+    const reading = policies.find((p) => p.command === 'select');
+    expect(reading?.using).toMatch(/team_id = private\.current_team_id\(\) or private\.coaches_team\(team_id\)/);
+    // The athlete's own events are matched on the caller being that athlete,
+    // with nothing that would let their coach in.
+    expect(reading?.using).toMatch(/participant_id is not null and participant_id = private\.current_participant_id\(\)\)/);
+    expect(reading?.using).not.toMatch(/coaches_participant|can_see_participant/);
+
+    const coach = policies.find((p) => p.name === 'coach writes squad events');
+    expect(coach?.command).toBe('all');
+    expect(coach?.check).toMatch(/team_id is not null and participant_id is null and private\.coaches_team\(team_id\)/);
+  });
+
+  it('lets an athlete write only their own, and not move a row onto the squad', () => {
+    const athlete = policies.find((p) => p.name === 'athlete writes own events');
+    expect(athlete?.command).toBe('all');
+    expect(athlete?.check).toMatch(/team_id is null/);
+    expect(athlete?.check).toMatch(/participant_id = private\.current_participant_id\(\)/);
+    expect(policies).toHaveLength(3);
+  });
+
+  it('writes no research table and is not in the export', () => {
+    expect(calendarCode).not.toMatch(
+      /\b(daily_logs|training_sessions|log_items|weekly_logs|recalls|anthropometrics)\b/
+    );
+    expect(calendarCode).not.toMatch(/\binsert into\b|\bupdate public\.|\bdelete from\b/i);
+    expect(calendarSql).toMatch(/Never exported/);
+  });
+});

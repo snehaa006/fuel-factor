@@ -43,6 +43,12 @@ export function CoachSidebar({
       onPress: () => router.push('/coach/team'),
     },
     {
+      key: 'schedule',
+      label: m.schedule,
+      detail: m.coachScheduleDetail,
+      onPress: () => router.push('/coach/schedule'),
+    },
+    {
       key: 'assessments',
       label: m.assessments,
       detail: m.coachAssessmentsDetail,

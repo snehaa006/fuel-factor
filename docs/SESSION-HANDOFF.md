@@ -1107,7 +1107,57 @@ and minerals", each figure, "2 of 3 foods" where some foods had none, and one
 line saying such a total is a floor. No target, no "low". English and
 Bahasa.
 
-**1657 tests pass.**
+**Step 35** — The training calendar, with meal reminders (5 December).
+Theo, after talking it over with Sofia: "add calendars for each training
+session and match day with times, so we can remind or support them with the
+meal suggestions according to their performance times." Sneha chose phone
+notifications (which need a new APK) and a calendar the coach sets for the
+squad, with athletes adding their own. **On the branch only: the migration
+is not on the live project, no update has been published, and no APK has
+been built.**
+
+*The schema.* Migration `20261206000001_training_calendar`: one table,
+`calendar_events`. A row is a squad event (`team_id`: the team's coach
+writes it, its athletes read it) or an athlete's own (`participant_id`: that
+athlete alone reads and writes it; **not their coach**). Kind is training or
+match; a date, a start and an optional end as a local wall clock, like
+`training_sessions`; an optional name; a `series_id` shared by "every week
+for N weeks". RLS: a coach cannot touch another team's, an athlete cannot
+write the squad's or a teammate's or move their own onto the squad, anon
+gets nothing. App tier: it writes no research table and is not exported.
+Checked on a local Postgres with every migration (31).
+
+*The plan on the clock* (`lib/meal-timing.ts`). A session takes the "Around
+training" template and a match the "Game day" one (seed `0024`, the Meals
+screen), every word theirs. The app adds only the arithmetic the labels
+spell out: "1–2 HRS BEFORE" a 16:00 session is 14:00–15:00, "WITHIN 30 MIN"
+of a 17:30 end is 17:30–18:00, "1 HR BEFORE" a 09:00 match is 08:00. Each
+clock is tied to its label's words: reword a label and that step keeps its
+place but loses its time. No end time means recovery has no time, not a
+guessed one.
+
+*The screens.* Schedule in both menus (`/schedule`, `/coach/schedule`): four
+weeks of events by day, Squad or Yours on each, the plan under each one, add
+(training or match, day, times on the quarter hour, an optional name, repeat
+1–12 weeks) and remove (one, or this and the weeks after). On Today,
+"Today's plan": today's sessions and the night before tomorrow's match, with
+each step's one line. Nothing on a day with neither. English and Bahasa.
+
+*The reminders* (`lib/reminders.ts`). Local notifications from
+`expo-notifications`: scheduled on the phone from the calendar it already
+read. No server sends them and no push token exists. Off until the athlete
+turns them on on the Schedule screen; the phone asks its permission then. A
+reminder at each timed step that is not during play (before training, when
+it ends, an hour before a match, when it ends) and at 18:00 the evening
+before a match. Two weeks ahead, at most 48. Opening Today or the Schedule
+re-syncs them, so a session the coach moves is moved on the phone. Turning
+them off or signing out removes every one. **The APK already handed out
+cannot show them**: the module is native, so the code checks for it first
+and says "Reminders need the newest Fuel Factor app" instead of failing; the
+calendar and plan work there and in the browser. Needs a new APK
+(`eas build --profile share --platform android`).
+
+**1722 tests pass.**
 
 **1401 tests pass.**
 
@@ -1556,6 +1606,22 @@ Pacific and jack mackerel, sardines take Atlantic herring, tongkol takes
 skipjack, milk takes the unfortified record. Each is in
 `supabase/data/usda-fdc-mapping.csv` with its reason, for Sofia to check.
 
+**The calendar's reminder times outside the templates are mine** (step
+35): the night-before reminder goes off at 18:00, because "carb-load dinner"
+names a meal and not an hour; the "MORNING" step (breakfast on waking) gets
+no reminder, because waking has no clock in the calendar; nothing goes off
+during a session or a match. For Theo and Sofia to change.
+
+**A coach does not see an athlete's own calendar events** (step 35). The
+squad's are the coach's; the gym session or school PE an athlete adds is
+their own diary. Say if Theo wants the coach to see them.
+
+**The calendar does not fill in the tracker** (step 35). Today's day type
+and session times stay the athlete's own answer: the calendar writes no
+research data. Pre-filling Today's session card from the calendar would be
+an easy next step, but it changes what the research records, so it waits
+for Sofia.
+
 ## What is built but not verified end to end
 
 **The challenge photo upload.** Picker, downscale, preview, replace and remove were
@@ -1827,6 +1893,13 @@ Then, and none of it is code:
   with something sharp.
 
 ## Still waiting on Theo
+
+**A notification icon** (step 35). Android draws the small icon in the
+status bar as a white silhouette on transparent; the app has none of its
+own, so the reminders show Android's default. The `android-icon-monochrome.png`
+in `mobile/assets/images` is the Expo template's logo, not ours, so it was
+not used. A 96 px white-on-transparent mark from the brand board goes in
+`app.json`'s `expo-notifications` plugin as `icon`, before the APK is built.
 
 **Both brand boards are now in the repository** and the app is built from them:
 `design-system/brand/brand-board.jpg` and `mascot-board.jpg`. The icon, the

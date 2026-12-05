@@ -271,6 +271,11 @@ then the seed; the app reads both before and after, so the order against an
 OTA update does not matter. The seed is about 250 KB: through the connector
 it goes in parts, split at its statements.
 
+**Not yet applied: migration `20261206000001_training_calendar`** (step 35).
+Apply it before the OTA update that adds the Schedule screen: without the
+table the screen says the calendar could not be read, and Today's plan card
+stays hidden.
+
 **Every other migration and seed here is on the live project.** The
 check-in's and the reflection's -- `20261127000001_weekly_logs`,
 `20261127000002_checkin_questions`, `20261127000003_programme_reflections`
@@ -533,6 +538,19 @@ writes `recall_nutrition.micronutrients`, 13 nutrients each as `{total,
 counted, missing}`, so a total over part of a day says how partial it is.
 App tier; nothing reaches the research tables or the export. Sources, method
 and every judgement: `data/README.md`.
+
+### The training calendar: calendar_events
+
+Added 5 December 2026, migration `20261206000001_training_calendar`, for
+Theo and Sofia's "calendars for each training session and match day with
+times". A row is a squad event (`team_id`; the team's coach writes it, its
+athletes read it) or one athlete's own (`participant_id`; theirs alone, not
+their coach's), never both. Kind `training` or `match`, `event_date`,
+`starts_at` and an optional `ends_at` as a local wall clock, an optional
+`title`, and a `series_id` shared by a weekly repeat. Two new RLS helpers,
+`private.coaches_team(uuid)` and `private.current_team_id()`. App tier:
+nothing reaches the research tables or the export. Meal reminders built from
+it are scheduled on the phone; nothing about them is stored here.
 
 ### consent_ack_at is not consent_signed
 
