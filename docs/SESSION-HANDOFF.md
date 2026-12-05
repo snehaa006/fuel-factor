@@ -973,9 +973,9 @@ Also fixed: `coach-team.test.tsx` picked the calendar's direction by
 comparing month names as text, which broke once today was in December.
 
 **Step 32** — Parental consent and the clinical safeguards (4 December), asked
-for "before we go wider". **None of it is on the live project or the phones
-yet**: migration `20261204000001` and seed `0025` wait to be applied, then an
-OTA update -- in that order (see `supabase/README.md`).
+for "before we go wider". **Live since 5 December**: migration
+`20261204000001` and seed `0025` applied, then the OTA update (see
+`supabase/README.md` and `docs/RUNNING-IT.md`).
 
 *Consent, for UU PDP 2022.* Every pilot athlete is under 18 and what they
 log is health data, so a parent or guardian consents, in the app, not the
@@ -1025,11 +1025,11 @@ web app's static files; no analytics.
 **Step 33** — The rocket race (4 December), Theo: "Can you please add a
 rocket animation. Every time you complete a week or reflection or goal you
 add fuel to the rocket, making it blast higher. That can be the way of
-seeing who is the best." **Not on the live project or the phones yet**:
-migration `20261204000002` (`team_fuel`) goes on after `20261204000001`,
-because it calls `private.consent_withdrawn`; then the OTA update. A phone
-that has the race before the database has the function hides the race and
-shows the rest of Team as before.
+seeing who is the best." **Live since 5 December**: migration
+`20261204000002` (`team_fuel`) applied after `20261204000001`, then both
+phone channels published (update groups in `docs/RUNNING-IT.md`), and the
+code pushed to `main` as `3044025` (EAS records it as `c32f9ea`, the same
+tree before it was re-authored), so the web app on Vercel has it too.
 
 *Fuel.* One load per week checked in (up to 4), per week's challenge marked
 done at least once (up to 4, the Challenger badges' rule) and for the
