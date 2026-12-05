@@ -9,21 +9,20 @@ flag, profile or script can produce a build that draws from sample data.
 
 | Surface | Serves |
 |---|---|
-| **Expo Go link**, `preview` channel | `4cb6e2e`, the real app: `main` plus the calendar and the food composition table, from the branch `claude/determined-pascal-jlwm3a` |
-| **Android APK**, `share` channel | The same as the Expo Go link (installs update on next launch) |
+| **Expo Go link**, `preview` channel | `main`, the real app |
+| **Android APK**, `share` channel | `main`, the real app (installs update on next launch) |
 | **Web app**, <https://fuel-factor-expo-go.vercel.app> | `main`, the real app, opened in any phone's or laptop's browser. **The demo build**: a release build, no dev menu, nothing to install. Deployed by Vercel on every push to `main` |
 | **Expo Go route**, same host | `main`, for Expo Go only (`exps://fuel-factor-expo-go.vercel.app`). A developer tool: shake opens Expo Go's menu |
 | **Confirmation page**, Vercel `fuel-factor` | Where the sign-up email lands. Static, one file |
 | **Supabase** `nprvrlpkdrgckzceyryc` | All 31 of the repo's migrations and every seed through `0026` (parental consent and the rocket race, the food composition table with seed `0026`, and the training calendar all applied 5 December); all four weeks, badges, the food database; the pitch's demo squad, Jakarta Youth Football (see `supabase/README.md`) |
 
 Both phone channels were last published on **5 December 2026 from
-`4cb6e2e` on the branch `claude/determined-pascal-jlwm3a`, which is not yet
-on `main`**: **the training calendar with meal reminders, and the food
-composition table with micronutrients** (steps 34 and 35), on top of
-everything below. **The web app and the Expo Go route follow `main` on
-Vercel, so they do not carry it yet**; they will when the branch is merged.
-Publishing again from `main` before that merge would take both back off the
-phones. Checked: all four channel/platform pairs serve these update ids.
+`820f665` on `main`**: **the training calendar with meal reminders, and the
+food composition table with micronutrients** (steps 34 and 35), on top of
+everything below. EAS records the commit as `4cb6e2e`: the same code, which
+reached `main` re-authored as `820f665`. The web app and the Expo Go route
+on Vercel follow `main`, so they carry it too. Checked: all four
+channel/platform pairs serve these update ids.
 
 Before that, both were published on 5 December 2026 from
 `3044025` on `main`: **parental consent in the app (UU PDP 2022), the
@@ -96,7 +95,7 @@ Builds for this project live at
 
 <https://expo.dev/artifacts/eas/gTiFekBiM1wep9NBEVPo7CqVZUaKBNELcimWnJUVvB8.apk>
 
-Built 5 December 2026 from `4cb6e2e` on the `share` profile (channel
+Built 5 December 2026 from `4cb6e2e` (`820f665` on `main`) on the `share` profile (channel
 `share`, runtime `exposdk:58.0.0`; build `c60d2fba` on EAS). It is the first
 APK to carry `expo-notifications`, so **the meal reminders work on it**
 (step 35 in `SESSION-HANDOFF.md`). It is signed with the same keystore as the
