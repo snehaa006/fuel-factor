@@ -14,7 +14,7 @@ flag, profile or script can produce a build that draws from sample data.
 | **Web app**, <https://fuel-factor-expo-go.vercel.app> | `main`, the real app, opened in any phone's or laptop's browser. **The demo build**: a release build, no dev menu, nothing to install. Deployed by Vercel on every push to `main` |
 | **Expo Go route**, same host | `main`, for Expo Go only (`exps://fuel-factor-expo-go.vercel.app`). A developer tool: shake opens Expo Go's menu |
 | **Confirmation page**, Vercel `fuel-factor` | Where the sign-up email lands. Static, one file |
-| **Supabase** `nprvrlpkdrgckzceyryc` | 29 migrations, every one in the repo (parental consent and the rocket race applied 5 December); all four weeks, badges, the food database; the pitch's demo squad, Jakarta Youth Football (see `supabase/README.md`) |
+| **Supabase** `nprvrlpkdrgckzceyryc` | 29 of the repo's 30 migrations (parental consent and the rocket race applied 5 December); all four weeks, badges, the food database; the pitch's demo squad, Jakarta Youth Football (see `supabase/README.md`). **Not yet applied:** `20261205000001_food_composition` and seed `0026` (TKPI 2017 and micronutrients, on the branch only) |
 
 Both phone channels were last published on **5 December 2026 from
 `3044025` on `main`**: **parental consent in the app (UU PDP 2022), the

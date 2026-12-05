@@ -55,10 +55,19 @@ export type Database = {
         Relationships: [{ foreignKeyName: 'daily_logs_participant_id_fkey'; columns: ['participant_id']; isOneToOne: false; referencedRelation: 'participants'; referencedColumns: ['id'] }];
       };
       food_items: {
-        Row: { category: string | null; created_at: string; guidance: string | null; guidance_note: string | null; id: string; is_pork: boolean; name_en: string | null; name_id: string; source: string; tkpi_id: number | null };
-        Insert: { category?: string | null; created_at?: string; guidance?: string | null; guidance_note?: string | null; id?: string; is_pork?: boolean; name_en?: string | null; name_id: string; source: string; tkpi_id?: number | null };
-        Update: { category?: string | null; created_at?: string; guidance?: string | null; guidance_note?: string | null; id?: string; is_pork?: boolean; name_en?: string | null; name_id?: string; source?: string; tkpi_id?: number | null };
+        Row: { category: string | null; created_at: string; guidance: string | null; guidance_note: string | null; id: string; is_pork: boolean; name_en: string | null; name_id: string; source: string; tkpi_code: string | null; tkpi_id: number | null };
+        Insert: { category?: string | null; created_at?: string; guidance?: string | null; guidance_note?: string | null; id?: string; is_pork?: boolean; name_en?: string | null; name_id: string; source: string; tkpi_code?: string | null; tkpi_id?: number | null };
+        Update: { category?: string | null; created_at?: string; guidance?: string | null; guidance_note?: string | null; id?: string; is_pork?: boolean; name_en?: string | null; name_id?: string; source?: string; tkpi_code?: string | null; tkpi_id?: number | null };
         Relationships: [];
+      };
+      food_nutrients: {
+        // 20261205000001: a food's composition per 100 g edible portion, TKPI
+        // 2017 first, USDA FoodData Central for magnesium, vitamin D and
+        // EPA+DHA. Reference data: read by any signed-in user, written by none.
+        Row: { ash_g: number | null; beta_carotene_mcg: number | null; calcium_mg: number | null; carbs_g: number | null; carotenoids_mcg: number | null; copper_mg: number | null; edible_pct: number | null; energy_kcal: number | null; epa_dha_mg: number | null; fat_g: number | null; fibre_g: number | null; food_id: string; iron_mg: number | null; magnesium_mg: number | null; niacin_mg: number | null; phosphorus_mg: number | null; potassium_mg: number | null; protein_g: number | null; retinol_mcg: number | null; riboflavin_mg: number | null; sodium_mg: number | null; source: string; thiamin_mg: number | null; tkpi_code: string | null; tkpi_reference: string | null; usda_description: string | null; usda_fdc_id: number | null; vitamin_c_mg: number | null; vitamin_d_mcg: number | null; water_g: number | null; withheld: string[]; zinc_mg: number | null };
+        Insert: { ash_g?: number | null; beta_carotene_mcg?: number | null; calcium_mg?: number | null; carbs_g?: number | null; carotenoids_mcg?: number | null; copper_mg?: number | null; edible_pct?: number | null; energy_kcal?: number | null; epa_dha_mg?: number | null; fat_g?: number | null; fibre_g?: number | null; food_id: string; iron_mg?: number | null; magnesium_mg?: number | null; niacin_mg?: number | null; phosphorus_mg?: number | null; potassium_mg?: number | null; protein_g?: number | null; retinol_mcg?: number | null; riboflavin_mg?: number | null; sodium_mg?: number | null; source: string; thiamin_mg?: number | null; tkpi_code?: string | null; tkpi_reference?: string | null; usda_description?: string | null; usda_fdc_id?: number | null; vitamin_c_mg?: number | null; vitamin_d_mcg?: number | null; water_g?: number | null; withheld?: string[]; zinc_mg?: number | null };
+        Update: { ash_g?: number | null; beta_carotene_mcg?: number | null; calcium_mg?: number | null; carbs_g?: number | null; carotenoids_mcg?: number | null; copper_mg?: number | null; edible_pct?: number | null; energy_kcal?: number | null; epa_dha_mg?: number | null; fat_g?: number | null; fibre_g?: number | null; food_id?: string; iron_mg?: number | null; magnesium_mg?: number | null; niacin_mg?: number | null; phosphorus_mg?: number | null; potassium_mg?: number | null; protein_g?: number | null; retinol_mcg?: number | null; riboflavin_mg?: number | null; sodium_mg?: number | null; source?: string; thiamin_mg?: number | null; tkpi_code?: string | null; tkpi_reference?: string | null; usda_description?: string | null; usda_fdc_id?: number | null; vitamin_c_mg?: number | null; vitamin_d_mcg?: number | null; water_g?: number | null; withheld?: string[]; zinc_mg?: number | null };
+        Relationships: [{ foreignKeyName: 'food_nutrients_food_id_fkey'; columns: ['food_id']; isOneToOne: true; referencedRelation: 'food_items'; referencedColumns: ['id'] }];
       };
       food_portions: {
         Row: { carbs_g: number | null; created_at: string; fat_g: number | null; food_id: string; grams: number | null; id: string; is_default: boolean; kcal: number | null; label: string; protein_g: number | null; source_note: string | null };
@@ -122,9 +131,11 @@ export type Database = {
       recall_nutrition: {
         // App tier. What the food database made of one recall day; never
         // exported. Null macros mean not computed, never zero.
-        Row: { carbs_g: number | null; computed_at: string; fat_g: number | null; kcal: number | null; method: Database['public']['Enums']['nutrition_method']; note: string | null; protein_g: number | null; recall_id: string };
-        Insert: { carbs_g?: number | null; computed_at?: string; fat_g?: number | null; kcal?: number | null; method?: Database['public']['Enums']['nutrition_method']; note?: string | null; protein_g?: number | null; recall_id: string };
-        Update: { carbs_g?: number | null; computed_at?: string; fat_g?: number | null; kcal?: number | null; method?: Database['public']['Enums']['nutrition_method']; note?: string | null; protein_g?: number | null; recall_id?: string };
+        // `micronutrients` (20261205000001): per nutrient, {total, counted,
+        // missing}; null when no food was picked.
+        Row: { carbs_g: number | null; computed_at: string; fat_g: number | null; kcal: number | null; method: Database['public']['Enums']['nutrition_method']; micronutrients: Json | null; note: string | null; protein_g: number | null; recall_id: string };
+        Insert: { carbs_g?: number | null; computed_at?: string; fat_g?: number | null; kcal?: number | null; method?: Database['public']['Enums']['nutrition_method']; micronutrients?: Json | null; note?: string | null; protein_g?: number | null; recall_id: string };
+        Update: { carbs_g?: number | null; computed_at?: string; fat_g?: number | null; kcal?: number | null; method?: Database['public']['Enums']['nutrition_method']; micronutrients?: Json | null; note?: string | null; protein_g?: number | null; recall_id?: string };
         Relationships: [{ foreignKeyName: 'recall_nutrition_recall_id_fkey'; columns: ['recall_id']; isOneToOne: true; referencedRelation: 'recalls'; referencedColumns: ['id'] }];
       };
       team_members: {

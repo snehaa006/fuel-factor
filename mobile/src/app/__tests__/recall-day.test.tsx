@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import RecallDay from '@/app/recall/[day]';
 import { useRecallForm } from '@/lib/use-recall';
 import { EMPTY_RECALL, type RecallEntry } from '@/lib/recall';
-import type { RecallNutrition } from '@/lib/recall-nutrition';
+import { micronutrientsOf, type RecallNutrition } from '@/lib/recall-nutrition';
 
 jest.mock('@/lib/use-recall');
 
@@ -31,6 +31,7 @@ const nothingComputed: RecallNutrition = {
   protein_g: null,
   fat_g: null,
   note: 'The programme’s food composition tables are not loaded yet.',
+  micronutrients: [],
 };
 
 function ready(entry: Partial<RecallEntry> = {}, over: Record<string, unknown> = {}) {
@@ -216,6 +217,53 @@ describe('what the food database made of it', () => {
     expect(screen.getByTestId('macro-kcal')).toHaveTextContent('2100 kcal');
     // Protein and fat stay absent, because the deck gives neither for any food.
     expect(screen.getByTestId('macro-protein_g')).toHaveTextContent(/Not computed yet/);
+  });
+
+  it('shows the day’s vitamins and minerals, and how many foods each counts', async () => {
+    // Kembung 100 g, bayam twice and nasi from the deck: nasi has no
+    // composition, so iron is a floor over two of the three foods.
+    const micronutrients = micronutrientsOf({
+      iron_mg: { total: 7.8, counted: 2, missing: 1 },
+      calcium_mg: { total: 468, counted: 3, missing: 0 },
+      vitamin_d_mcg: { total: null, counted: 0, missing: 3 },
+    });
+    ready(
+      { breakfast: 'Oats' },
+      { nutrition: { ...nothingComputed, method: 'food_database', note: null, micronutrients } }
+    );
+    await render(<RecallDay />);
+    fireEvent.press(screen.getByTestId('recall-save'));
+
+    await waitFor(() => expect(screen.getByTestId('recall-micronutrients')).toBeTruthy());
+    expect(screen.getByTestId('micro-iron_mg')).toHaveTextContent('7.8 mg');
+    expect(screen.getByTestId('micro-iron_mg-foods')).toHaveTextContent('2 of 3 foods');
+    expect(screen.getByTestId('micro-calcium_mg')).toHaveTextContent('468 mg');
+    expect(screen.queryByTestId('micro-calcium_mg-foods')).toBeNull();
+    expect(screen.getByTestId('micro-vitamin_d_mcg')).toHaveTextContent('No figure');
+    expect(screen.getByTestId('recall-micronutrients-note')).toHaveTextContent(/at least/);
+  });
+
+  it('sets no micronutrient against a target or calls one low', async () => {
+    const micronutrients = micronutrientsOf({ iron_mg: { total: 2.1, counted: 1, missing: 0 } });
+    ready(
+      { breakfast: 'Oats' },
+      { nutrition: { ...nothingComputed, method: 'food_database', note: null, micronutrients } }
+    );
+    await render(<RecallDay />);
+    fireEvent.press(screen.getByTestId('recall-save'));
+    await waitFor(() => expect(screen.getByTestId('recall-micronutrients')).toBeTruthy());
+    for (const word of [/target/i, /\blow\b/i, /enough/i, /more /i, /deficien/i, /%/]) {
+      expect(screen.queryByText(word)).toBeNull();
+    }
+    expect(screen.queryByTestId('recall-micronutrients-note')).toBeNull();
+  });
+
+  it('shows no vitamins and minerals for a day with none', async () => {
+    ready({ breakfast: 'Oats' }, { nutrition: nothingComputed });
+    await render(<RecallDay />);
+    fireEvent.press(screen.getByTestId('recall-save'));
+    await waitFor(() => expect(screen.getByTestId('recall-nutrition')).toBeTruthy());
+    expect(screen.queryByTestId('recall-micronutrients')).toBeNull();
   });
 
   it('shows nothing about nutrition before the day is saved', async () => {

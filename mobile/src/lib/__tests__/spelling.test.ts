@@ -57,7 +57,9 @@ describe('the spelling of programme', () => {
         .forEach((line, i) => {
           // This file names the word it forbids, and Indonesian spells it so.
           if (file === __filename || file.endsWith(join('i18n', 'id.ts')) || file.endsWith(join('i18n', 'content-id.ts'))) return;
-          if (AMERICAN.test(line)) offenders.push(`${relative(repoRoot, file)}:${i + 1}: ${line.trim()}`);
+          // A USDA record's own name, quoted as USDA publishes it, is not ours to respell.
+          const own = line.replace(/Food Distribution Program\b/g, '');
+          if (AMERICAN.test(own)) offenders.push(`${relative(repoRoot, file)}:${i + 1}: ${line.trim()}`);
         });
     }
     expect(offenders).toEqual([]);

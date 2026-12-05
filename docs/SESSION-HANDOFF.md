@@ -1069,7 +1069,45 @@ roundels -- so the flames, clouds and rocket move separately
 `rocket-race.tsx`, `rocket-launch.tsx`). It is an illustration in the logo's
 style, not the logo: no wordmark, no lockup composed.
 
-**1639 tests pass.**
+**Step 34** — The food composition table, with micronutrients (5 December).
+Sneha passed on the programme's "Clinical Guidelines Repository" and its
+database brief: TKPI 2017 to "replace or augment" the old table "for better
+micronutrient coverage on Indonesian foods", USDA FoodData Central as the
+fallback "for omega-3, Vitamin D, and calcium", OpenFoodFacts for barcodes
+later. **On the branch only: the migration and seed are not on the live
+project, and no update has been published.**
+
+*The data.* The official TKPI 2017 PDF from the Kemenkes repository, parsed
+by position into all 1,146 foods and their 22 figures
+(`supabase/data/tkpi-2017.csv`). panganku.org was tried first and dropped:
+it truncates figures and shows a missing one as 0. 1,015 of the app's 1,346
+composition foods matched a TKPI code (823 by name, 192 by near name with all
+four macros within 11%) and take its figures; 331 matched nothing and keep
+their macros with no micronutrients; 183 TKPI foods the app lacked are added.
+27 published values no food can have (copper in µg, a thiamin of 200 mg) are
+withheld. USDA lends magnesium, vitamin D and EPA+DHA to 53 fish, seafood,
+egg, dairy, liver and soy foods, each mapping explained in
+`usda-fdc-mapping.csv`; kembung comes to 1,441 mg EPA+DHA per 100 g against
+the guidelines' "~1,500". Five deck foods take micronutrients where the
+protein agrees with the deck's. Everything decided is in
+`supabase/data/README.md`; `tools/` rebuilds it.
+
+*The schema.* Migration `20261205000001_food_composition`: `food_items.tkpi_code`,
+a `food_nutrients` table (one row per food, per 100 g, null is no figure,
+read by any signed-in user, written by none), and `compute_recall_nutrition`
+now also writes `recall_nutrition.micronutrients`: 13 nutrients, each a total
+over the foods that have a figure plus how many do and do not. Macros are
+computed exactly as before. Seed `0026` (about 250 KB) loads the data.
+Checked on a local Postgres with every migration: counts, re-run changes
+nothing, the decks' 23 foods still the short list, a recall day adds up by
+hand, RLS refuses writes, another athlete is refused, anon reads nothing.
+
+*The screen.* After a recall day is saved, under the four macros: "Vitamins
+and minerals", each figure, "2 of 3 foods" where some foods had none, and one
+line saying such a total is a floor. No target, no "low". English and
+Bahasa.
+
+**1657 tests pass.**
 
 **1401 tests pass.**
 
@@ -1141,7 +1179,8 @@ test athlete.
 | `mobile/src/components/meal-challenge-card.tsx` | Seven columns of meal pips and the status line |
 | `mobile/src/lib/nutrients.ts` | Whether an item counts as a carb or a protein. Import-free, because the advice engine uses it |
 | `mobile/src/components/protein-bar.tsx` | Today's protein against the week 2 band |
-| `mobile/src/lib/recall-nutrition.ts` | The client half of the backend macro seam |
+| `mobile/src/lib/recall-nutrition.ts` | The client half of the backend macro seam, and the day's micronutrients |
+| `supabase/data/` | TKPI 2017 as a CSV, the USDA mappings, the deck links, and the tools that build seed `0026`. Its README says where every figure came from |
 | `mobile/src/lib/profile.ts` | Athlete and coach profiles |
 | `mobile/src/lib/errors.ts` | `messageOf` / `asError` — read before touching error handling |
 | `mobile/src/lib/__fixtures__/today.ts` | The demo day, demo foods and the week 1 cards |
@@ -1500,6 +1539,23 @@ more count in `team_fuel`.
 new height, rather than rising from where it was: a rise of one ninth was
 too small to read as a launch. The gauge beside it shows the fuel before.
 
+**Athletes see their recall day's micronutrients** (step 34), as plain
+figures. The guidelines give AKG 2019 floors, but the app sets no
+micronutrient target and shows none: whether athletes should see these at
+all, or only the coach, is Sofia's call.
+
+**The guidelines' app-logic rules are not built** (step 34): energy at
+42/48/55 kcal/kg, the carbohydrate flag under 4 g/kg on training days and
+6 g/kg on match days, three meals of 15 g protein, the 60-minute
+post-training window, the urine actions. They differ from what the decks
+and the current rules say, and nothing changes until Sofia says which
+stands.
+
+**The USDA species substitutions are mine** (step 34): kembung takes
+Pacific and jack mackerel, sardines take Atlantic herring, tongkol takes
+skipjack, milk takes the unfortified record. Each is in
+`supabase/data/usda-fdc-mapping.csv` with its reason, for Sofia to check.
+
 ## What is built but not verified end to end
 
 **The challenge photo upload.** Picker, downscale, preview, replace and remove were
@@ -1802,7 +1858,11 @@ The roster seed has everything else the tracker holds.
 
 ## Still waiting on Sofia
 
-Her sign-off on the four check-in questions (weeks 1 and 4 are worded from
+The food composition (step 34, `supabase/data/README.md`): the 53 USDA
+mappings, the 27 withheld values, whether the Week 1 deck's carbohydrate
+foods should take TKPI figures, whether athletes should see micronutrients,
+and which of the guidelines' app-logic thresholds replace the current rules ·
+her sign-off on the four check-in questions (weeks 1 and 4 are worded from
 the tracker's answers, seed `0016`) · a review of the app's Bahasa for the
 advice cards and lessons (`0018`, `i18n/content-id.ts`) · a look at the
 end-of-programme reflection (built in step 26 from her three questions) ·

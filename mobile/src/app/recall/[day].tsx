@@ -15,7 +15,13 @@ import {
   type RecallDraft,
   type RecallEntry,
 } from '@/lib/recall';
-import { isComputed, MACROS, macroText, type RecallNutrition } from '@/lib/recall-nutrition';
+import {
+  hasMicronutrients,
+  isComputed,
+  MACROS,
+  macroText,
+  type RecallNutrition,
+} from '@/lib/recall-nutrition';
 import { ROUND_LABEL, positionInRound, roundOf } from '@/lib/recall-window';
 import { useRecallForm, type RecallFormController } from '@/lib/use-recall';
 import { useStrings } from '@/i18n';
@@ -252,6 +258,62 @@ function Computed({ nutrition }: { nutrition: RecallNutrition | null }) {
           {nutrition?.note ?? t.recall.savedDot}
         </Text>
       )}
+      {nutrition !== null && hasMicronutrients(nutrition) && <Micronutrients nutrition={nutrition} />}
+    </View>
+  );
+}
+
+/**
+ * The day's vitamins and minerals, as figures and nothing else.
+ *
+ * No target, no "low", no colour for good or bad: the programme has not set a
+ * micronutrient goal an athlete should see, and a total over part of the day
+ * is a floor. Where some foods had no figure, the row says how many it counts.
+ */
+function Micronutrients({ nutrition }: { nutrition: RecallNutrition }) {
+  const { colors, spacing, typography } = useTheme();
+  const t = useStrings();
+  const partial = nutrition.micronutrients.some((m) => m.total !== null && m.missing > 0);
+
+  return (
+    <View testID="recall-micronutrients" style={{ marginTop: spacing['space-4'], gap: spacing['space-2'] }}>
+      <Text style={[typography.label, { color: colors['ink-muted'] }]}>
+        {t.recall.micronutrientsHeading}
+      </Text>
+      {nutrition.micronutrients.map((m) => (
+        <View key={m.field} style={styles.macro}>
+          <Text style={[typography['body-m'], styles.name, { color: colors.ink }]}>
+            {t.recall.micronutrients[m.field] ?? m.label}
+          </Text>
+          <View style={styles.figure}>
+            <Text
+              testID={`micro-${m.field}`}
+              style={[
+                typography['body-m'],
+                { color: m.total === null ? colors['ink-faint'] : colors['kecap-deep'] },
+              ]}
+            >
+              {m.total === null ? t.recall.noFigure : macroText(m.total, m.unit)}
+            </Text>
+            {m.total !== null && m.missing > 0 && (
+              <Text
+                testID={`micro-${m.field}-foods`}
+                style={[typography['body-s'], { color: colors['ink-muted'] }]}
+              >
+                {t.recall.fromFoods(m.counted, m.counted + m.missing)}
+              </Text>
+            )}
+          </View>
+        </View>
+      ))}
+      {partial && (
+        <Text
+          testID="recall-micronutrients-note"
+          style={[typography['body-s'], { color: colors['ink-muted'] }]}
+        >
+          {t.recall.partialNote}
+        </Text>
+      )}
     </View>
   );
 }
@@ -261,4 +323,6 @@ const styles = StyleSheet.create({
   centre: { alignItems: 'center', justifyContent: 'center' },
   content: { paddingBottom: 48 },
   macro: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  name: { flexShrink: 1, paddingRight: 12 },
+  figure: { alignItems: 'flex-end' },
 });

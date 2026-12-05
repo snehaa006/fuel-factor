@@ -240,7 +240,7 @@ function demoFood(
 ): FoodWithPortions {
   return {
     id, name_id, name_en, category, guidance, guidance_note,
-    is_pork: false, source: 'week-1-deck', tkpi_id: null, created_at: CREATED,
+    is_pork: false, source: 'week-1-deck', tkpi_id: null, tkpi_code: null, created_at: CREATED,
     food_portions: [
       {
         id: `${id}-p`, food_id: id, label, grams: null, kcal, carbs_g,
@@ -280,7 +280,7 @@ function demoTkpiFood(
   const id = `t${tkpiId}`;
   return {
     id, name_id, name_en: null, category: null, guidance: null, guidance_note: null,
-    is_pork: false, source: 'tkpi', tkpi_id: tkpiId, created_at: CREATED,
+    is_pork: false, source: 'tkpi', tkpi_id: tkpiId, tkpi_code: null, created_at: CREATED,
     food_portions: [50, 100, 150, 200, 250].map((grams) => ({
       id: `${id}-${grams}`, food_id: id, label: `${grams} g`, grams,
       kcal: Math.round(per100.kcal * grams) / 100,
@@ -730,6 +730,7 @@ export const DEMO_RECALL_NUTRITION: RecallNutrition = {
   protein_g: null,
   fat_g: null,
   note: "The programme's food composition tables are not loaded yet, so no figure has been calculated for this day.",
+  micronutrients: [],
 };
 
 /** Theo's profile, from seed 0003. Waist and MUAC were never measured. */
