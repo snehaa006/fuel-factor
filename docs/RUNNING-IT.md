@@ -92,19 +92,24 @@ channel). Both talk to Supabase.
 Builds for this project live at
 <https://expo.dev/accounts/snehaa006/projects/fuel-factor/builds>.
 
-### The APK already handed out
+### The APK to hand out
 
-<https://expo.dev/artifacts/eas/m9WbHnG3XIIkiklCHKe6FK0yG51ogzg6l56Z2em6N7g.apk>
+<https://expo.dev/artifacts/eas/gTiFekBiM1wep9NBEVPo7CqVZUaKBNELcimWnJUVvB8.apk>
 
-It was built on channel `share` and picks up every update on its next launch
-(sometimes the one after): the `share` branch carries the real app. A rebuild
-is only needed when native code changes, and **the meal reminders are the
-first change that does** (step 35 in `SESSION-HANDOFF.md`): they use
-`expo-notifications`, which this APK does not carry. Updated over the air,
-it still gets the calendar and the meal plan, and the Schedule screen says
-"Reminders need the newest Fuel Factor app" where the switch would be. A new
-APK from the `share` profile carries the module; hand out its link in place
-of this one.
+Built 5 December 2026 from `4cb6e2e` on the `share` profile (channel
+`share`, runtime `exposdk:58.0.0`; build `c60d2fba` on EAS). It is the first
+APK to carry `expo-notifications`, so **the meal reminders work on it**
+(step 35 in `SESSION-HANDOFF.md`). It is signed with the same keystore as the
+one before, so it installs over it and keeps the athlete signed in. It picks
+up every update on its next launch (sometimes the one after). A rebuild is
+only needed when native code changes; the next one due is the notification
+icon, when Theo sends it.
+
+The APK before it,
+<https://expo.dev/artifacts/eas/m9WbHnG3XIIkiklCHKe6FK0yG51ogzg6l56Z2em6N7g.apk>,
+still works and still takes every update, the calendar and the meal plan
+included; only the reminders are missing, and its Schedule screen says
+"Reminders need the newest Fuel Factor app" where the switch would be.
 
 ### It is 106 MB, and it does not have to be
 
