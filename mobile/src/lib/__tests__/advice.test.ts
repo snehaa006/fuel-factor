@@ -108,10 +108,10 @@ describe('the advice engine', () => {
       expect(evaluate(summary, DEMO_RULES, NOON)).toEqual([]);
     });
 
-    it('carries the deck\u2019s sentence through unedited', () => {
+    it('carries the seeded sentence through unedited', () => {
       const summary = summariseDay({ ...log, day_type: 'rest', urine_colour: 6 }, [], 68);
       expect(evaluate(summary, DEMO_RULES, NOON)[0].message).toBe(
-        'Losing 2% of your body weight to dehydration cuts sprint speed by about 10%.'
+        'Add more water now. Losing 2% of your body weight to dehydration cuts sprint speed by about 10%.'
       );
     });
   });
@@ -288,10 +288,10 @@ describe('the week 2 protein rules', () => {
     expect(codes([eggs, tempeLunch, chicken(2)], 2)).toEqual(['protein_piled_at_dinner']);
   });
 
-  it('carries the deck’s sentence through unedited', () => {
+  it('carries the seeded sentence through unedited', () => {
     const [nudge] = evaluate(day([oats, tempeLunch]), DEMO_RULES, NOON, 2);
     expect(nudge.message).toBe(
-      'Starting your day at 0g protein means an entire repair window is missed before training even begins.'
+      'Add a protein source to breakfast, like telur or tempe, so your first repair window opens before training even begins.'
     );
   });
 });

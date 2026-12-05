@@ -13,11 +13,16 @@
 insert into public.weekly_challenges (week_number, theme, challenge)
 values (2, 'Protein + Micronutrients', 'Add one protein source to every meal');
 
+-- 4 December 2026: the clinical safeguards ask that advice always reads
+-- "add more of X", never "you ate too little". Rules whose sentence
+-- described a shortfall now lead with what to add, the rest of the deck's
+-- sentence kept as it was. Seed 0025 makes the same change on a database
+-- already seeded. Still awaiting the dietitian's review like every rule.
 insert into public.advice_rules (code, domain, trigger, message_en, source, severity)
 values
   ('no_protein_breakfast', 'protein',
    'From week 2: breakfast was logged with no protein source in it',
-   'Starting your day at 0g protein means an entire repair window is missed before training even begins.',
+   'Add a protein source to breakfast, like telur or tempe, so your first repair window opens before training even begins.',
    'week-2-deck', 2),
 
   ('no_protein_in_meal', 'protein',

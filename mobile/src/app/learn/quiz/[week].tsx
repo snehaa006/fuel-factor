@@ -7,6 +7,7 @@ import Svg, { Path } from 'react-native-svg';
 import { shortDate } from '@/components/calendar';
 import { Mascot, type MascotPose } from '@/components/mascot';
 import { PushButton } from '@/components/push-button';
+import { EducationNote, SupplementNote } from '@/components/safeguard-notes';
 import { StackCard } from '@/components/stack-card';
 import { useStrings } from '@/i18n';
 import { localised, messageOf } from '@/lib/errors';
@@ -14,6 +15,7 @@ import { fetchBadges, newlyEarned, NO_STATS, quizStats, type Badge } from '@/lib
 import { fetchWeekFacts } from '@/lib/daily-facts';
 import { useLanguage } from '@/lib/preferences';
 import { letter, missedDays, quizOpen, quizOpensOn, scoreOf, useQuiz, useQuizResults } from '@/lib/quiz';
+import { mentionsSupplement } from '@/lib/safeguards';
 import { useParticipantId } from '@/lib/use-foods';
 import { useProgramme } from '@/lib/use-programme';
 import { useTheme } from '@/theme';
@@ -115,6 +117,7 @@ export default function Quiz() {
           <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.common.back}</Text>
         </Pressable>
         <View style={{ marginTop: spacing['space-4'], gap: spacing['space-4'] }}>{children}</View>
+        <EducationNote testID="quiz-education" />
       </ScrollView>
     </SafeAreaView>
   );
@@ -333,6 +336,10 @@ export default function Quiz() {
           </View>
         </View>
       </StackCard>
+
+      {/* A question about a supplement carries the same caution as the
+          lesson it came from. */}
+      {mentionsSupplement(question.question, text, ...options) && <SupplementNote testID="quiz-supplement" />}
 
       {revealed && (
         <View style={{ gap: spacing['space-2'] }}>

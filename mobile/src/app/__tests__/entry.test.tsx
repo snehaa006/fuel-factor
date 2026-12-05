@@ -1,12 +1,14 @@
-import { render, screen } from '@testing-library/react-native';
+import { render, screen, waitFor } from '@testing-library/react-native';
 
 import Entry from '@/app/index';
+import { fetchMyGuardianConsent, type ConsentRecord } from '@/lib/guardian-consent';
 import { useAccount } from '@/lib/use-account';
 import { useProgramme } from '@/lib/use-programme';
 import type { Account } from '@/lib/account';
 
 jest.mock('@/lib/use-account');
 jest.mock('@/lib/use-programme');
+jest.mock('@/lib/guardian-consent');
 
 // A mock factory can only reach variables named mock*, so this one is.
 const mockRedirect = jest.fn();
@@ -19,6 +21,18 @@ jest.mock('expo-router', () => ({
 
 const mockUseAccount = useAccount as jest.MockedFunction<typeof useAccount>;
 const mockUseProgramme = useProgramme as jest.MockedFunction<typeof useProgramme>;
+const mockConsent = fetchMyGuardianConsent as jest.MockedFunction<typeof fetchMyGuardianConsent>;
+
+const RECORD: ConsentRecord = {
+  participantId: 'p-theo',
+  athleteName: 'Theo',
+  guardianName: 'Parent Example',
+  relationship: 'mother',
+  guardianContact: '0812 0000 0000',
+  signedAt: '2026-12-04T09:00:00Z',
+  withdrawnAt: null,
+  supersededAt: null,
+};
 
 const signedInAs = (account: Account) =>
   mockUseAccount.mockReturnValue({ status: 'ready', account, reload: jest.fn() });
@@ -36,6 +50,7 @@ const programmeOpen = () =>
 beforeEach(() => {
   jest.clearAllMocks();
   programmeOpen();
+  mockConsent.mockResolvedValue({ kind: 'given', record: RECORD });
 });
 
 /**
@@ -64,7 +79,7 @@ describe('where the app opens', () => {
   it('sends an athlete whose programme is running to their day', async () => {
     signedInAs({ role: 'athlete', participantId: 'p-theo', email: 'theo@example.test' });
     await render(<Entry />);
-    expect(mockRedirect).toHaveBeenCalledWith('/today');
+    await waitFor(() => expect(mockRedirect).toHaveBeenCalledWith('/today'));
   });
 
   it('sends an athlete whose programme has not started to their baseline recall', async () => {
@@ -80,7 +95,7 @@ describe('where the app opens', () => {
       reload: jest.fn(),
     });
     await render(<Entry />);
-    expect(mockRedirect).toHaveBeenCalledWith('/before-you-start');
+    await waitFor(() => expect(mockRedirect).toHaveBeenCalledWith('/before-you-start'));
     expect(mockRedirect).not.toHaveBeenCalledWith('/today');
   });
 
@@ -94,7 +109,7 @@ describe('where the app opens', () => {
       reload: jest.fn(),
     });
     await render(<Entry />);
-    expect(mockRedirect).toHaveBeenCalledWith('/before-you-start');
+    await waitFor(() => expect(mockRedirect).toHaveBeenCalledWith('/before-you-start'));
   });
 
   it('decides nothing while it is still asking', async () => {
@@ -112,5 +127,65 @@ describe('where the app opens', () => {
     await render(<Entry />);
     expect(screen.getByTestId('entry-error')).toHaveTextContent(/network request failed/);
     expect(mockRedirect).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * UU PDP 2022: a child's health data is processed only with a parent or
+ * guardian's consent. An athlete already on a squad -- who joined under the
+ * paper form, or whose parent withdrew -- is stopped at `/` until a parent
+ * signs in the app.
+ */
+describe('the guardian consent gate', () => {
+  beforeEach(() => {
+    signedInAs({ role: 'athlete', participantId: 'p-theo', email: 'theo@example.test' });
+  });
+
+  it('sends an athlete with no consent in the app to the consent screen, not their day', async () => {
+    mockConsent.mockResolvedValue({ kind: 'missing' });
+    await render(<Entry />);
+    await waitFor(() => expect(mockRedirect).toHaveBeenCalledWith('/guardian-consent'));
+    expect(mockRedirect).not.toHaveBeenCalledWith('/today');
+  });
+
+  it('does the same once a parent has withdrawn it', async () => {
+    mockConsent.mockResolvedValue({
+      kind: 'withdrawn',
+      record: { ...RECORD, withdrawnAt: '2026-12-05T09:00:00Z' },
+    });
+    await render(<Entry />);
+    await waitFor(() => expect(mockRedirect).toHaveBeenCalledWith('/guardian-consent'));
+    expect(mockRedirect).not.toHaveBeenCalledWith('/today');
+  });
+
+  it('holds the athlete before day one as well', async () => {
+    mockConsent.mockResolvedValue({ kind: 'missing' });
+    mockUseProgramme.mockReturnValue({
+      status: 'ready',
+      programme: { status: 'before', startsOn: '2026-12-10', daysUntil: 6 },
+      name: 'Theo',
+      teamName: 'Jakarta U16',
+      reload: jest.fn(),
+    });
+    await render(<Entry />);
+    await waitFor(() => expect(mockRedirect).toHaveBeenCalledWith('/guardian-consent'));
+    expect(mockRedirect).not.toHaveBeenCalledWith('/before-you-start');
+  });
+
+  it('fails closed: a consent it cannot read lets nobody through', async () => {
+    mockConsent.mockRejectedValue(new Error('network request failed'));
+    await render(<Entry />);
+    await waitFor(() =>
+      expect(screen.getByTestId('guardian-gate-error')).toHaveTextContent('network request failed')
+    );
+    expect(mockRedirect).not.toHaveBeenCalled();
+  });
+
+  it('never asks a coach', async () => {
+    signedInAs({ role: 'coach', email: 'coach@example.test' });
+    mockConsent.mockResolvedValue({ kind: 'missing' });
+    await render(<Entry />);
+    expect(mockRedirect).toHaveBeenCalledWith('/coach');
+    expect(mockConsent).not.toHaveBeenCalled();
   });
 });

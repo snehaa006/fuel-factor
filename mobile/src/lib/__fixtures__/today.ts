@@ -57,7 +57,7 @@ export const DEMO_RULES: AdviceRule[] = [
   {
     code: 'no_carbs_in_slot',
     domain: 'carbohydrate',
-    message_en: 'Nasi, ubi jalar or roti all count.',
+    message_en: 'Add a carb to this meal. Nasi, ubi jalar or roti all count.',
     severity: 1,
     reviewed_by: null,
     source: 'week-1-deck',
@@ -66,7 +66,7 @@ export const DEMO_RULES: AdviceRule[] = [
     code: 'urine_five_or_worse',
     domain: 'hydration',
     message_en:
-      'Losing 2% of your body weight to dehydration cuts sprint speed by about 10%.',
+      'Add more water now. Losing 2% of your body weight to dehydration cuts sprint speed by about 10%.',
     severity: 2,
     reviewed_by: null,
     source: 'week-1-deck',
@@ -94,7 +94,7 @@ export const DEMO_RULES: AdviceRule[] = [
     code: 'no_protein_breakfast',
     domain: 'protein',
     message_en:
-      'Starting your day at 0g protein means an entire repair window is missed before training even begins.',
+      'Add a protein source to breakfast, like telur or tempe, so your first repair window opens before training even begins.',
     severity: 2,
     reviewed_by: null,
     source: 'week-2-deck',

@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { longDate } from '@/components/calendar';
+import { GuardianConsentPanel } from '@/components/guardian-consent-panel';
 import { PreferenceSwitches } from '@/components/preference-switches';
 import { PushButton } from '@/components/push-button';
 import { TeamCodeCard } from '@/components/team-code-card';
@@ -263,6 +264,10 @@ function Athlete({ profile }: { profile: AthleteProfile }) {
         </>,
         'profile-consent'
       )}
+
+      {/* The parent or guardian's own consent, given in the app, and the
+          way to withdraw it. */}
+      <GuardianConsentPanel />
     </View>
   );
 }

@@ -4,12 +4,14 @@ import Svg, { Path } from 'react-native-svg';
 
 import { Mascot } from '@/components/mascot';
 import { RichText } from '@/components/rich-text';
+import { EducationNote, SupplementNote } from '@/components/safeguard-notes';
 import { StackCard } from '@/components/stack-card';
 import { useStrings } from '@/i18n';
 import { useContent } from '@/i18n/content';
 import { useDailyFact, useFactSeen, type DailyFact } from '@/lib/daily-facts';
 import { useLanguage } from '@/lib/preferences';
 import type { ProgrammeState } from '@/lib/programme';
+import { mentionsSupplement } from '@/lib/safeguards';
 import { useReduceMotion } from '@/lib/use-reduce-motion';
 import { useTheme } from '@/theme';
 
@@ -196,6 +198,10 @@ export function FactSheet({
               </Text>
             )}
 
+            {mentionsSupplement(fact.fact, fact.tip, text, title, tip) && (
+              <SupplementNote testID={`${testID}-supplement`} />
+            )}
+
             <View style={[styles.foot, { marginTop: spacing['space-2'] }]}>
               <Mascot pose={fact.pose} size={64} motion={reduceMotion ? 'none' : 'enter'} />
               <View style={{ flex: 1 }} accessible accessibilityLabel={w.partsCovered(fact.day)} testID={`${testID}-dots`}>
@@ -218,6 +224,8 @@ export function FactSheet({
                 <Text style={[typography.button, { color: colors['surface-raised'] }]}>{w.gotIt}</Text>
               </Pressable>
             </View>
+
+            <EducationNote testID={`${testID}-education`} />
           </ScrollView>
         </StackCard>
       </View>

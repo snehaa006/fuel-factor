@@ -154,6 +154,46 @@ describe('the headline', () => {
   });
 });
 
+/**
+ * The clinical safeguards (4 December 2026): what an athlete reads says what
+ * to add, never what fell short. The coach's wording is unchanged.
+ */
+describe('the headline an athlete reads', () => {
+  const short = () =>
+    gapFor(
+      'carb',
+      [day({ carbs: 200 }), day({ date: '2026-11-02', carbs: 200 }), day({ date: '2026-11-03' })],
+      60
+    );
+
+  it('is the same count and figure, said as room to add', () => {
+    expect(gapHeadline(short(), undefined, 'athlete')).toBe(
+      'On 2 of 3 recorded days, adding about 67 g more carbohydrate would reach the programme’s band.'
+    );
+  });
+
+  it('never says a day fell below, or by how much it was short', () => {
+    const headline = gapHeadline(short(), undefined, 'athlete') ?? '';
+    expect(headline).not.toMatch(/below|short|too little|not enough|missed/i);
+  });
+
+  it('says every measured day reached the band when none fell short', () => {
+    const gap = gapFor('carb', [day({ carbs: 350 })], 60);
+    expect(gapHeadline(gap, undefined, 'athlete')).toBe(
+      'Every measured day reached the programme’s carbohydrate band.'
+    );
+  });
+
+  it('still says nothing when no day could be measured', () => {
+    const gap = gapFor('carb', [day({ carbsUnknown: 1 })], 60);
+    expect(gapHeadline(gap, undefined, 'athlete')).toBeNull();
+  });
+
+  it('leaves the coach’s wording as it was', () => {
+    expect(gapHeadline(short(), undefined, 'coach')).toBe(gapHeadline(short()));
+  });
+});
+
 describe('summing a day’s items', () => {
   it('counts a missing figure rather than treating it as zero', () => {
     const summed = sumItems([

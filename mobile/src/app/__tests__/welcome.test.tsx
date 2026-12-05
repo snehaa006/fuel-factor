@@ -3,6 +3,12 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import Welcome from '@/app/welcome';
 import { signOut } from '@/lib/account';
 import { claimParticipant, teamRoster } from '@/lib/auth';
+import {
+  fetchMyGuardianConsent,
+  recordGuardianConsent,
+  STATEMENTS,
+  type ConsentRecord,
+} from '@/lib/guardian-consent';
 import { teamByCode } from '@/lib/join';
 import { useAccount } from '@/lib/use-account';
 import type { Account } from '@/lib/account';
@@ -11,6 +17,13 @@ jest.mock('@/lib/auth');
 jest.mock('@/lib/join');
 jest.mock('@/lib/account');
 jest.mock('@/lib/use-account');
+// The form's rules are the real ones; only the two calls to the database are
+// stood in for.
+jest.mock('@/lib/guardian-consent', () => ({
+  ...jest.requireActual('@/lib/guardian-consent'),
+  fetchMyGuardianConsent: jest.fn(),
+  recordGuardianConsent: jest.fn(),
+}));
 
 // A mock factory can only reach variables named mock*, so these are.
 const mockReplace = jest.fn();
@@ -33,6 +46,19 @@ const mockClaim = claimParticipant as jest.MockedFunction<typeof claimParticipan
 const mockTeamByCode = teamByCode as jest.MockedFunction<typeof teamByCode>;
 const mockUseAccount = useAccount as jest.MockedFunction<typeof useAccount>;
 const mockSignOut = signOut as jest.MockedFunction<typeof signOut>;
+const mockConsent = fetchMyGuardianConsent as jest.MockedFunction<typeof fetchMyGuardianConsent>;
+const mockRecord = recordGuardianConsent as jest.MockedFunction<typeof recordGuardianConsent>;
+
+const LIVE: ConsentRecord = {
+  participantId: null,
+  athleteName: 'Theo',
+  guardianName: 'Parent Example',
+  relationship: 'mother',
+  guardianContact: '0812 0000 0000',
+  signedAt: '2026-12-04T09:00:00Z',
+  withdrawnAt: null,
+  supersededAt: null,
+};
 
 const signedInAs = (account: Account) =>
   mockUseAccount.mockReturnValue({ status: 'ready', account, reload: jest.fn() });
@@ -49,17 +75,38 @@ beforeEach(() => {
     { participant_code: 'T-01', name: 'Theo', claimed: false },
   ]);
   mockClaim.mockResolvedValue('participant-uuid');
+  // A new account: no parent has signed on it yet.
+  mockConsent.mockResolvedValue({ kind: 'missing' });
+  mockRecord.mockResolvedValue('consent-uuid');
 });
 
-/** Tick the consent box and press Continue. */
+/** Hand the phone over and read the notice, to the signing step. */
+async function toSigning() {
+  await fireEvent.press(await screen.findByTestId('guardian-i-am-guardian'));
+  await fireEvent.press(await screen.findByTestId('guardian-continue'));
+  await screen.findByTestId('guardian-sign');
+}
+
+/** Fill in the whole form, as a parent would, signing with `signature`. */
+async function fillIn(signature = 'parent  example') {
+  await fireEvent.changeText(screen.getByTestId('guardian-athlete-name'), 'Theo');
+  await fireEvent.changeText(screen.getByTestId('guardian-guardian-name'), 'Parent Example');
+  await fireEvent.press(screen.getByTestId('guardian-relationship-mother'));
+  await fireEvent.changeText(screen.getByTestId('guardian-contact'), '0812 0000 0000');
+  for (const statement of STATEMENTS) {
+    await fireEvent.press(screen.getByTestId(`guardian-statement-${statement}`));
+  }
+  await fireEvent.changeText(screen.getByTestId('guardian-signature'), signature);
+}
+
+const signButton = () => screen.getByTestId('guardian-sign-button');
+
+/** A parent reads, fills in and signs; the form hands back to the gate. */
 async function acceptConsent() {
-  fireEvent.press(screen.getByTestId('consent-checkbox'));
-  // The Continue button only enables on the re-render, so let it land before
-  // pressing it — otherwise the press lands on the disabled one.
-  await waitFor(() =>
-    expect(screen.getByTestId('consent-continue').props.accessibilityState.disabled).toBe(false)
-  );
-  fireEvent.press(screen.getByTestId('consent-continue'));
+  await toSigning();
+  await fillIn();
+  await waitFor(() => expect(signButton().props.accessibilityState.disabled).toBe(false));
+  await fireEvent.press(signButton());
 }
 
 /** Accept consent and move on to the team code. */
@@ -77,23 +124,17 @@ async function lookUp(code: string) {
   fireEvent.press(screen.getByTestId('find-team'));
 }
 
-describe('the consent gate', () => {
-  it('opens on consent, not on the team code', async () => {
+/**
+ * UU PDP 2022: a child's data is processed with a parent or guardian's
+ * consent, so it is the parent who reads the notice and signs, on the
+ * athlete's phone, before the team code.
+ */
+describe('the guardian consent', () => {
+  it('opens by asking for the phone to be handed to a parent, not on the team code', async () => {
     await render(<Welcome />);
-    expect(screen.getByTestId('consent-checkbox')).toBeTruthy();
+    expect(await screen.findByText('Hand the phone to your parent or guardian')).toBeTruthy();
+    expect(screen.getByTestId('guardian-i-am-guardian')).toBeTruthy();
     expect(screen.queryByTestId('team-code')).toBeNull();
-  });
-
-  it('will not continue until consent is given', async () => {
-    await render(<Welcome />);
-    fireEvent.press(screen.getByTestId('consent-continue'));
-    expect(screen.queryByTestId('team-code')).toBeNull();
-  });
-
-  it('continues once consent is given', async () => {
-    await render(<Welcome />);
-    await advanceToTeam();
-    expect(screen.getByTestId('team-code')).toBeTruthy();
   });
 
   it('says what the app does in the words the pitch uses', async () => {
@@ -101,7 +142,7 @@ describe('the consent gate', () => {
     // read each athlete's log. The old line promised that one would.
     await render(<Welcome />);
     expect(
-      screen.getByText(
+      await screen.findByText(
         /^Fuel Factor records what you eat and shows you and your coach where your fuel gaps are\./
       )
     ).toBeTruthy();
@@ -110,13 +151,92 @@ describe('the consent gate', () => {
 
   it('promises what the programme promised, and no weight goal', async () => {
     await render(<Welcome />);
-    expect(screen.getByText(/never sets a weight goal/i)).toBeTruthy();
+    expect(await screen.findByText(/never sets a weight goal/i)).toBeTruthy();
     expect(screen.getByText(/never calls a food bad/i)).toBeTruthy();
   });
 
-  it('asks for parental agreement, not just the athlete’s', async () => {
+  it('tells the parent what is collected, where it is stored and for how long', async () => {
     await render(<Welcome />);
-    expect(screen.getByLabelText(/parent or guardian has agreed/i)).toBeTruthy();
+    await fireEvent.press(await screen.findByTestId('guardian-i-am-guardian'));
+    expect(await screen.findByText('What we collect')).toBeTruthy();
+    expect(screen.getByText(/Supabase in Singapore/)).toBeTruthy();
+    expect(screen.getByText(/outside Indonesia/)).toBeTruthy();
+    expect(screen.getByText('How long we keep it')).toBeTruthy();
+    expect(screen.getByText(/up to 12 months after their programme ends/)).toBeTruthy();
+    expect(screen.getByText(/withdraw this consent at any time/)).toBeTruthy();
+  });
+
+  it('will not sign until every field is filled and every statement ticked', async () => {
+    await render(<Welcome />);
+    await toSigning();
+    expect(signButton().props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(signButton());
+    expect(mockRecord).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('team-code')).toBeNull();
+  });
+
+  it('will not take a signature that is not the parent’s own name', async () => {
+    await render(<Welcome />);
+    await toSigning();
+    await fillIn('Theo');
+    await waitFor(() => expect(screen.getByTestId('guardian-signature-mismatch')).toBeTruthy());
+    expect(signButton().props.accessibilityState.disabled).toBe(true);
+  });
+
+  it('records the parent, their relationship, contact and every statement', async () => {
+    await render(<Welcome />);
+    await acceptConsent();
+    await waitFor(() => expect(mockRecord).toHaveBeenCalledTimes(1));
+    const [draft, , language] = mockRecord.mock.calls[0];
+    expect(draft).toEqual({
+      athleteName: 'Theo',
+      guardianName: 'Parent Example',
+      relationship: 'mother',
+      guardianContact: '0812 0000 0000',
+      signature: 'parent  example',
+      agreed: [...STATEMENTS],
+    });
+    expect(language).toBe('en');
+  });
+
+  it('continues to the team code once a parent has signed', async () => {
+    await render(<Welcome />);
+    await advanceToTeam();
+    expect(screen.getByTestId('team-code')).toBeTruthy();
+  });
+
+  it('stays on the form and says why when the consent is refused', async () => {
+    mockRecord.mockRejectedValue(new Error('every statement has to be agreed to before signing'));
+    await render(<Welcome />);
+    await acceptConsent();
+    await waitFor(() =>
+      expect(screen.getByTestId('guardian-error')).toHaveTextContent(/every statement has to be agreed/)
+    );
+    expect(screen.queryByTestId('team-code')).toBeNull();
+  });
+
+  it('goes straight to the team code when a parent has already signed on this account', async () => {
+    mockConsent.mockResolvedValue({ kind: 'given', record: LIVE });
+    await render(<Welcome />);
+    expect(await screen.findByTestId('team-code')).toBeTruthy();
+    expect(screen.queryByTestId('guardian-i-am-guardian')).toBeNull();
+  });
+
+  it('says when consent was withdrawn, and asks again', async () => {
+    mockConsent.mockResolvedValue({
+      kind: 'withdrawn',
+      record: { ...LIVE, withdrawnAt: '2026-12-05T09:00:00Z' },
+    });
+    await render(<Welcome />);
+    expect(await screen.findByTestId('guardian-withdrawn')).toHaveTextContent(/withdrawn on/);
+    expect(screen.queryByTestId('team-code')).toBeNull();
+  });
+
+  it('no longer lets the athlete tick a box on a parent’s behalf', async () => {
+    await render(<Welcome />);
+    await screen.findByTestId('guardian-i-am-guardian');
+    expect(screen.queryByTestId('consent-checkbox')).toBeNull();
+    expect(screen.queryByLabelText(/my parent or guardian has agreed/i)).toBeNull();
   });
 });
 
@@ -164,8 +284,8 @@ describe('the team code step', () => {
     await render(<Welcome />);
     await advanceToTeam();
     await lookUp('NEWONE');
-    // The consent tick two steps back travels with them, so the
-    // questionnaire does not ask the same question again.
+    // The parent's consent two steps back travels with them, so the
+    // questionnaire does not ask for it again.
     await waitFor(() =>
       expect(mockPush).toHaveBeenCalledWith({
         pathname: '/join/[code]',
@@ -188,8 +308,8 @@ describe('the team code step', () => {
   });
 
   it('looks the invite link’s team up as soon as consent is given', async () => {
-    // The link already says which team. Ticking the one consent box is the
-    // only thing standing between the athlete and their roster.
+    // The link already says which team. A parent's consent is the only
+    // thing standing between the athlete and their roster.
     mockParams = { code: 'fuel01' };
     await render(<Welcome />);
     await acceptConsent();
@@ -279,7 +399,7 @@ describe('the account behind the claim', () => {
     signedInAs({ role: 'athlete', participantId: 'p-theo', email: 'theo@example.com' });
     await render(<Welcome />);
     expect(mockRedirect).toHaveBeenCalledWith('/');
-    expect(screen.queryByTestId('consent-checkbox')).toBeNull();
+    expect(screen.queryByTestId('guardian-i-am-guardian')).toBeNull();
   });
 
   it('hands a visitor with no account back to the router', async () => {

@@ -972,7 +972,55 @@ Drive folder: if it has more templates, they are rows to add.
 Also fixed: `coach-team.test.tsx` picked the calendar's direction by
 comparing month names as text, which broke once today was in December.
 
-**1463 tests pass.**
+**Step 32** — Parental consent and the clinical safeguards (4 December), asked
+for "before we go wider". **None of it is on the live project or the phones
+yet**: migration `20261204000001` and seed `0025` wait to be applied, then an
+OTA update -- in that order (see `supabase/README.md`).
+
+*Consent, for UU PDP 2022.* Every pilot athlete is under 18 and what they
+log is health data, so a parent or guardian consents, in the app, not the
+athlete. On `/welcome` the athlete's old tick-box is gone: the phone is
+handed over ("Hand the phone to your parent or guardian"), the parent reads
+a notice -- what Fuel Factor is and is not, what is collected, why, who sees
+it, **where it is stored (Supabase, Singapore, outside Indonesia)**, **how long
+it is kept** and their rights -- then gives their name, relationship and a
+phone number or email, ticks four statements (guardian of a child under 18;
+collection including health data; storage outside Indonesia; education not
+clinical) and types their name again to sign. The exact notice is stored
+with the consent (`NOTICE_VERSION` in `lib/guardian-consent.ts`; bump it
+when the words change). The database refuses to link any account to an
+athlete without it (a trigger, so `claim_participant` and `join_team` both
+need it). Athletes already linked meet the same form at `/guardian-consent`
+(`GuardianGate` at `/`, `GuardianWatch` in the root layout for deep links;
+it fails closed). Profile shows the consent and withdraws it in two taps;
+withdrawing hides the athlete from their coach everywhere, in row level
+security, and the dashboard lists them as withdrawn by name and date. The
+coach sees each parent's name and contact, or "not signed in the app yet".
+
+*Clinical safeguards.* (1) Add, never short: three seeded advice sentences
+described a shortfall ("Starting your day at 0g protein means an entire
+repair window is missed") and now lead with what to add; the athlete's gap
+charts say "adding about 40 g more carbohydrate would reach the programme's
+band" and key those days "Room to add more" in blue, not red. The coach's
+wording is unchanged. (2) Under ~1,200 kcal logged on a finished day with
+breakfast, lunch and dinner logged and every food carrying a kcal figure is
+a coach-only flag, LOW LOGGED INTAKE. (3) Energy (morning or training) at
+1-3 on three check-ins in a row is a coach flag, LOW ENERGY · CONSULT A
+DIETITIAN. Both sit under a "Needs attention" box that says athletes never
+see flags. (4) "Fuel Factor is a nutrition education tool, not a clinical
+service" (`EducationNote`) on Today, Meals, Learn, each week, the quiz, the
+fact of the day and the gap charts. (5) "Speak to a doctor before starting
+any supplement" (`SupplementNote`) under the recall's supplements field and
+under any lesson card, fact or quiz question that names a supplement or a
+dose (`lib/safeguards.ts`; week 4's vitamin D card, its fact and its quiz
+question). All in both languages; `clinical-safeguards.test.ts` holds the
+two sentences word for word.
+
+Data location, answered: Supabase project in Singapore (AWS
+`ap-southeast-1`) for the database, auth and the photo bucket; Vercel for the
+web app's static files; no analytics.
+
+**1581 tests pass.**
 
 **1401 tests pass.**
 
@@ -1029,6 +1077,12 @@ test athlete.
 | `mobile/src/lib/join.ts` | The PARTICIPANTS questionnaire, its validation and `join_team` |
 | `mobile/src/lib/invite.ts` | The invite link and its message. Pure |
 | `mobile/src/lib/consent.ts` | The gate's words, in one place, because two screens take consent |
+| `mobile/src/lib/guardian-consent.ts` | The parent or guardian's consent: the form's rules, the stored notice, status, withdrawal |
+| `mobile/src/components/guardian-consent-form.tsx` | Hand-over, notice and signing. Shared by `/welcome` and `/guardian-consent` |
+| `mobile/src/components/guardian-gate.tsx` | Nothing for an athlete without a live consent. Fails closed |
+| `mobile/src/components/guardian-consent-panel.tsx` | The consent on Profile, and withdrawing it |
+| `mobile/src/lib/safeguards.ts` | The clinical safeguards that are lines of text; what counts as a supplement |
+| `mobile/src/components/safeguard-notes.tsx` | `EducationNote` and `SupplementNote` |
 | `mobile/src/lib/recall.ts` | The RECALL fields, limits, parsing and writes |
 | `mobile/src/lib/recall-window.ts` | Which recall is due. Pure — every input is passed in |
 | `mobile/src/lib/programme.ts` | Whether the four weeks have started. Pure — the date and today are passed in |
@@ -1331,6 +1385,58 @@ should not fall a week behind the squad.
 **The app opens in the phone's language.** An Indonesian phone opens in
 Bahasa on first launch; everything else in English. Either is one tap to
 change, on the first screen, and the choice is remembered on the phone.
+
+**The guardian consent notice is unreviewed legal text** (step 32). Neither
+language has been read by a lawyer, and the Bahasa not by a native speaker.
+It names no data controller: requests go "to the coach, to pass to the
+programme team". Who the controller is, and a contact for it, is for
+whoever runs the programme to say. It may also want a data protection
+impact assessment, given health data about children.
+
+**"Up to 12 months after the programme ends" is a placeholder.** The
+notice had to say how long data is kept and nobody has said. It is the
+programme's call; changing it means a new `NOTICE_VERSION`, and parents who
+signed the old one sign again.
+
+**Consent is asked for every athlete, 17-year-olds included.** The pilot is
+under 18 throughout, and the app does not try to decide who is old enough
+to consent for themselves.
+
+**The app cannot check that it was really a parent.** It records the name,
+relationship and contact they gave so the coach can confirm it with them;
+it does not verify identity.
+
+**The paper form is still the research record.** `participants.consent_signed`
+is untouched and nothing exported carries the in-app consent.
+
+**The demo squad's accounts will meet the consent screen.** They are the
+developer's, holding three real athletes' tracker data. A developer signing
+as their "parent" would be a false consent record, so either the athletes'
+real parents sign, or the pitch uses a squad whose data is not real people's.
+
+**Under ~1,200 kcal is judged only on complete days.** A day counts once it
+is over, breakfast, lunch and dinner are logged and every food has a kcal
+figure. A half-logged day is a gap in the log, not in the athlete, and
+flagging it would be a false alarm about a child. The figure came with the
+request; whether it should vary by age or weight is Sofia's.
+
+**"Low energy" is 1-3 on the 1-10 scale**, morning or training energy,
+on three check-ins in a row (a day with no rating neither breaks nor counts
+toward the run), anywhere in the dashboard's 14 days. The workbook's own
+band calls 1-3 "Exhausted / No focus / Barely functional".
+
+**The flags are on the dashboard only.** No push notification or email
+reaches the coach. A coach who does not open the dashboard does not see them.
+
+**Three advice sentences were reworded by the app, not the dietitian**
+(seed `0025`): "Add a carb to this meal", "Add more water now", "Add a
+protein source to breakfast". Each keeps the deck's own figure or examples.
+They are unreviewed like every rule. "Fuel gaps", the athlete screen's name,
+is a deficit word too; renaming it was left alone.
+
+**The leaderboard still shows a withdrawn athlete's first name and days
+logged** to their squad: `team_leaderboard` is security definer and does not
+check consent. One condition if that is wanted.
 
 ## What is built but not verified end to end
 

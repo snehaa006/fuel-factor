@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
+import { GuardianWatch } from '@/components/guardian-gate';
 import { TimeMachine } from '@/components/time-machine';
 import { restoreSimulatedDate, useSimulatedDate } from '@/lib/clock';
 import { restorePreferences } from '@/lib/preferences';
@@ -56,6 +57,9 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: theme.colors.surface },
         }}
       />
+      {/* No athlete screen opens without a parent or guardian's consent,
+          however it was reached. */}
+      <GuardianWatch />
       <TimeMachine />
     </>
   );

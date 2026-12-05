@@ -205,6 +205,9 @@ export function analyse(
   };
 }
 
+/** Who is reading a gap: the athlete themselves, or their coach. */
+export type GapReader = 'athlete' | 'coach';
+
 /**
  * The one sentence a gap is worth, or null when there is nothing to say.
  *
@@ -213,10 +216,20 @@ export function analyse(
  * coach can check; "you need more carbohydrate" is a nutrition instruction and
  * belongs to the advice engine, where every sentence is a seeded rule with a
  * source and a review flag.
+ *
+ * **The athlete reads the same count the other way round.** The clinical
+ * safeguards (4 December 2026) ask that what an athlete reads always says
+ * what to add, never what fell short. So the coach reads "fell below the
+ * band, by 40 g", and the athlete reads "adding about 40 g more would reach
+ * the band": the same days and the same figure, said as room to add.
  */
-export function gapHeadline(gap: NutrientGap, t: Strings = en): string | null {
+export function gapHeadline(gap: NutrientGap, t: Strings = en, reader: GapReader = 'coach'): string | null {
   if (gap.judged === 0) return null;
   const label = (t.gaps.nutrients[gap.nutrient] ?? NUTRIENT_LABEL[gap.nutrient]).toLowerCase();
+  if (reader === 'athlete') {
+    if (gap.below === 0) return t.gaps.athleteAllReached(label);
+    return t.gaps.athleteAddMore(gap.below, gap.judged, label, gap.meanShortfall);
+  }
   if (gap.below === 0) return t.gaps.noneBelow(label);
   return t.gaps.below_(gap.below, gap.judged, label, gap.meanShortfall);
 }

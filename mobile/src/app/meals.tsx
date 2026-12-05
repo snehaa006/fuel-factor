@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { EducationNote } from '@/components/safeguard-notes';
 import { useStrings } from '@/i18n';
 import { useContent } from '@/i18n/content';
 import { localised } from '@/lib/errors';
@@ -124,6 +125,8 @@ export default function Meals() {
           )}
           {state.status === 'ready' && state.templates.map(template)}
         </View>
+
+        <EducationNote testID="meals-education" />
       </ScrollView>
     </SafeAreaView>
   );

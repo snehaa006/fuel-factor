@@ -72,7 +72,104 @@ export const en = {
       'Fuel Factor records what you eat and shows you and your coach where your fuel gaps are. It is part of a school nutrition programme.',
     whatItIsNot:
       'It never sets a weight goal, never tells you to eat less, and never calls a food bad. Nothing it shows you is a substitute for advice from a dietitian or a doctor.',
-    checkbox: 'I am under 18 and my parent or guardian has agreed to this.',
+  },
+
+  /**
+   * A parent or guardian's consent (UU PDP 2022). The notice is legal text:
+   * not reviewed by a lawyer yet. Changing it means changing NOTICE_VERSION
+   * in lib/guardian-consent.ts.
+   */
+  guardian: {
+    handoffTitle: 'Hand the phone to your parent or guardian',
+    handoffBody:
+      'Before you start, a parent or guardian has to read what Fuel Factor collects and agree to it. It takes about three minutes, and it has to be them, not you.',
+    iAmTheGuardian: 'I am the parent or guardian',
+    noticeTitle: 'Fuel Factor: information and consent for parents and guardians',
+    noticeLead: 'Please read this before you agree. You can withdraw your consent at any time.',
+    yourChild: 'your child',
+    sections: [
+      {
+        heading: 'What Fuel Factor is',
+        body: [
+          'Fuel Factor is a nutrition education app for young footballers, used in a school sports nutrition programme designed with a sports dietitian. It helps your child record what they eat and drink and learn how to fuel for training and matches.',
+          'It is a nutrition education tool, not a clinical service. It does not diagnose or treat anything and does not replace advice from a doctor or dietitian. It never sets a weight goal and never tells your child to eat less.',
+        ],
+      },
+      {
+        heading: 'What we collect',
+        body: ['Only what your child enters, or what the programme measures:'],
+        bullets: [
+          'Name, age band, sport, team and the email address they sign in with.',
+          'Body measurements, if given: height, weight, and waist, arm and calf size.',
+          'The food and drink they log, meal by meal, and food recalls of whole days.',
+          'Daily check-ins: servings of fruit, vegetables, protein and carbohydrate, water, urine colour, and 1–10 ratings of energy, recovery, mood and concentration.',
+          'Training times, fitness test results, weekly check-ins, quiz answers and feedback on the programme.',
+          'Photos, only if your child chooses to add one to a weekly challenge.',
+          'Your name, your relationship to your child and your phone number or email, kept with this consent.',
+        ],
+        note: 'Food, hydration, energy and body data are health data. Indonesia’s Personal Data Protection Law (UU No. 27 of 2022) treats health data and children’s data as specific personal data, which is why we ask you, not your child.',
+      },
+      {
+        heading: 'Why',
+        body: [
+          'To show your child their own progress, to let their coach see how the squad is fuelling, and for the programme’s research into whether its nutrition lessons help. Nothing is sold, shared with advertisers or used for advertising.',
+        ],
+      },
+      {
+        heading: 'Who can see it',
+        body: [
+          'Your child; their team’s coach; and the programme’s research team, including its dietitian. Teammates see only your child’s first name and how many days they logged, never what they ate or any measurement. Challenge photos are private to your child.',
+        ],
+      },
+      {
+        heading: 'Where it is stored',
+        body: [
+          'On servers run by Supabase in Singapore (Amazon Web Services, region ap-southeast-1). This is outside Indonesia, so we ask you to agree to that separately below. The data is encrypted in transit and at rest, and each account can only reach what it is allowed to.',
+        ],
+      },
+      {
+        heading: 'How long we keep it',
+        body: [
+          'While your child takes part, and for up to 12 months after their programme ends so the research can be completed. Then it is deleted. You can ask for it to be deleted sooner at any time.',
+        ],
+      },
+      {
+        heading: 'Your rights',
+        body: [
+          'You can ask to see, correct or delete your child’s data, and you can withdraw this consent at any time: in the app under Profile, or by asking the coach to pass your request to the programme team. Once you withdraw, the app stops collecting data and the coach no longer sees your child’s data. Withdrawing does not affect what was done before.',
+        ],
+      },
+    ] as { heading: string; body: string[]; bullets?: string[]; note?: string }[],
+    statements: {
+      is_guardian: (name: string) => `I am the parent or legal guardian of ${name}, who is under 18.`,
+      collection: (name: string) =>
+        `I agree to Fuel Factor collecting, storing and using ${name}’s data, including health data, as described above.`,
+      cross_border: (_name: string) => 'I agree to this data being stored in Singapore, outside Indonesia.',
+      education: (_name: string) =>
+        'I understand Fuel Factor is a nutrition education tool, not a clinical service.',
+    } as Record<'is_guardian' | 'collection' | 'cross_border' | 'education', (name: string) => string>,
+    continueToSign: 'Continue to sign',
+    signTitle: 'Your consent',
+    athleteName: 'Athlete’s full name',
+    guardianName: 'Your full name',
+    relationship: 'You are their',
+    relationships: { mother: 'Mother', father: 'Father', guardian: 'Legal guardian' } as Record<
+      'mother' | 'father' | 'guardian',
+      string
+    >,
+    contact: 'Your phone number or email',
+    contactHint: 'So the programme can confirm it was you, and reach you about the data.',
+    confirmCaps: 'PLEASE CONFIRM',
+    signatureCaps: 'SIGNATURE',
+    signature: 'Type your full name to sign',
+    signedOn: (date: string) => `Signing on ${date}`,
+    signatureMismatch: 'The signature has to be your full name, exactly as you typed it above.',
+    sign: 'Sign and agree',
+    signing: 'Signing…',
+    incomplete: 'Fill in every field and tick every statement to sign.',
+    withdrawnBefore: (date: string) =>
+      `Consent was withdrawn on ${date}. The app collects nothing until a parent or guardian signs again.`,
+    handBack: 'Thank you. You can hand the phone back now.',
   },
 
   welcome: {
@@ -216,6 +313,17 @@ export const en = {
     squadJoins: 'The squad joins with this code.',
     createTeam: 'Create a team',
     teamAndInvite: 'Team and invite link',
+    guardianCaps: 'PARENT OR GUARDIAN CONSENT',
+    guardianGiven: (name: string, relationship: string, date: string) =>
+      `Given by ${name} (${relationship}) on ${date}.`,
+    guardianMissing: 'Not given in the app yet.',
+    guardianWithdrawn: (date: string) => `Withdrawn on ${date}.`,
+    withdraw: 'Withdraw consent',
+    withdrawWarning:
+      'Withdrawing stops the app collecting any data and hides it from the coach. To have what is already held deleted, ask the coach to pass the request to the programme team.',
+    yesWithdraw: 'Yes, withdraw',
+    keepConsent: 'Keep consent',
+    withdrawing: 'Withdrawing…',
   },
 
   dates: {
@@ -655,6 +763,11 @@ export const en = {
     noneBelow: (label: string) => `No day fell below the programme’s ${label} band.`,
     below_: (below: number, judged: number, label: string, shortfall: number) =>
       `${below} of ${judged} recorded ${judged === 1 ? 'day' : 'days'} fell below the programme’s ${label} band, by ${shortfall} g on average.`,
+    /** The athlete's own wording: what to add, never what was missing. */
+    roomToAdd: 'Room to add more',
+    athleteAllReached: (label: string) => `Every measured day reached the programme’s ${label} band.`,
+    athleteAddMore: (days: number, judged: number, label: string, grams: number) =>
+      `On ${days} of ${judged} recorded ${judged === 1 ? 'day' : 'days'}, adding about ${grams} g more ${label} would reach the programme’s band.`,
   },
 
   progress: {
@@ -816,6 +929,22 @@ export const en = {
     flagDehydratedDetail: (reading: number, at: number) =>
       `Last urine reading was ${reading}. The tracker's scale calls ${at} or worse act now.`,
     seeGaps: 'See fuel gaps',
+    flagLowIntake: 'LOW LOGGED INTAKE',
+    flagLowIntakeDetail: (days: number, kcal: string, latest: string) =>
+      `Under ~${kcal} kcal logged on ${days} complete ${days === 1 ? 'day' : 'days'}, most recently ${latest}. For you only: the athlete is never shown this.`,
+    flagLowEnergy: 'LOW ENERGY · CONSULT A DIETITIAN',
+    flagLowEnergyDetail: (days: number) =>
+      `Energy logged at 1–3 ("Exhausted / Barely functional") on ${days} check-ins in a row. Please consult a dietitian about this athlete.`,
+    needsAttentionCaps: 'NEEDS ATTENTION',
+    flagsPrivate: 'Flags are for you only. Athletes never see them.',
+    consentGiven: (name: string, relationship: string, date: string, contact: string) =>
+      `Parent consent: ${name} (${relationship}), ${date} · ${contact}`,
+    consentMissingCaps: 'NO PARENT CONSENT IN THE APP',
+    consentMissing:
+      'Joined before in-app consent existed. Their parent or guardian is asked to sign the next time the athlete opens the app.',
+    consentWithdrawnCaps: 'CONSENT WITHDRAWN',
+    consentWithdrawn: (date: string) =>
+      `Withdrawn on ${date}. This athlete’s data is hidden and the app collects nothing more. Ask the programme team about deleting what is held.`,
     coachSignIn: 'Coach sign-in',
     createTeam: 'Create a team',
     signedInAs: (email: string) =>
@@ -862,6 +991,12 @@ export const en = {
    * Messages the server or a library sends in English, by their exact text,
    * lower-cased. Empty in English: the message is shown as it came.
    */
+  /** The clinical safeguards' two fixed lines (4 December 2026), worded as given. */
+  safeguards: {
+    education: 'Fuel Factor is a nutrition education tool, not a clinical service',
+    supplement: 'Speak to a doctor before starting any supplement',
+  },
+
   errors: {} as Record<string, string>,
 
   /** Learn run week by week: the gate, the one-card lesson, the fact, the check. */

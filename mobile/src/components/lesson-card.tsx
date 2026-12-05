@@ -1,7 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { SupplementNote } from '@/components/safeguard-notes';
 import { GUIDANCE_LABEL, type FoodWithPortions } from '@/lib/food';
 import type { LessonCard as Card, LessonPoint } from '@/lib/learn';
+import { cardMentionsSupplement } from '@/lib/safeguards';
 import { useStrings, type Strings } from '@/i18n';
 import { cardIn } from '@/i18n/content';
 import { useLanguage } from '@/lib/preferences';
@@ -65,6 +67,13 @@ export function LessonCard({ card: asWritten, foods, testID }: LessonCardProps) 
         >
           {t.learn.source(card.sourceNote)}
         </Text>
+      )}
+
+      {/* The clinical safeguards: a card that talks about a supplement says
+          to see a doctor first. Checked on the deck's own words as well as
+          the translation, so a Bahasa card is never missed. */}
+      {(cardMentionsSupplement(asWritten) || cardMentionsSupplement(card)) && (
+        <SupplementNote testID={testID ? `${testID}-supplement` : undefined} />
       )}
     </View>
   );
