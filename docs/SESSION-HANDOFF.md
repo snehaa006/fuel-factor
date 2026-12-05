@@ -1076,8 +1076,8 @@ micronutrient coverage on Indonesian foods", USDA FoodData Central as the
 fallback "for omega-3, Vitamin D, and calcium", OpenFoodFacts for barcodes
 later. **Live since 5 December: the migration and seed are on the live
 project and both phone channels carry the app side (update groups
-`09dc69f7` and `01e3e32e`, from `4cb6e2e`). Not on `main` yet, so the web
-app does not.**
+`09dc69f7` and `01e3e32e`, from `4cb6e2e`, which is `820f665` on `main`).
+On `main` and in the web app since the same day.**
 
 *The data.* The official TKPI 2017 PDF from the Kemenkes repository, parsed
 by position into all 1,146 foods and their 22 figures
@@ -1116,10 +1116,10 @@ meal suggestions according to their performance times." Sneha chose phone
 notifications (which need a new APK) and a calendar the coach sets for the
 squad, with athletes adding their own. **Live since 5 December: the
 migration is on the live project, both phone channels carry it (update
-groups `09dc69f7` and `01e3e32e`, from `4cb6e2e`), and a new APK with
-`expo-notifications` is built, the one to hand out now (its link is in
-`docs/RUNNING-IT.md`). Not on `main` yet, so
-the web app does not.**
+groups `09dc69f7` and `01e3e32e`, from `4cb6e2e`, which is `820f665` on
+`main`), and a new APK with `expo-notifications` is built, the one to hand
+out now (its link is in `docs/RUNNING-IT.md`). On `main` and in the web app
+since the same day.**
 
 *The schema.* Migration `20261206000001_training_calendar`: one table,
 `calendar_events`. A row is a squad event (`team_id`: the team's coach
@@ -1163,8 +1163,6 @@ calendar and plan work there and in the browser. Needs a new APK
 (`eas build --profile share --platform android`).
 
 **1722 tests pass.**
-
-**1401 tests pass.**
 
 `cd mobile && npm run check` runs theme generation, typecheck,
 lint and tests. Run it before saying anything is done.
