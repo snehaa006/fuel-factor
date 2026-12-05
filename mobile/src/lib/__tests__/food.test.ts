@@ -18,7 +18,7 @@ const portion = (over: Partial<FoodPortion> = {}): FoodPortion => ({
 const food = (over: Partial<FoodWithPortions> = {}): FoodWithPortions => ({
   id: 'f', name_id: 'Nasi putih', name_en: 'White rice', category: 'carbohydrate',
   guidance: 'eat_daily', guidance_note: null, is_pork: false, source: 'week-1-deck', tkpi_id: null,
-  created_at: '2026-10-31T00:00:00Z', food_portions: [portion()], ...over,
+  tkpi_code: null, created_at: '2026-10-31T00:00:00Z', food_portions: [portion()], ...over,
 });
 
 describe('carbsFor', () => {

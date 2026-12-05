@@ -484,3 +484,120 @@ describe('the rocket race counts what was finished, never food or bodies', () =>
     expect(fuelCode).not.toMatch(/\binsert into\b|\bupdate\b|\bdelete from\b|\balter table\b/i);
   });
 });
+
+describe('the food composition is TKPI 2017 and named USDA records, and invents nothing', () => {
+  const compositionSql = read('supabase/migrations/20261205000001_food_composition.sql');
+  const compositionCode = compositionSql
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('--'))
+    .join('\n');
+  const seed = read('supabase/seed/0026_food_composition.sql');
+
+  /** A CSV file as rows keyed on its header: quoted fields, doubled quotes. */
+  function csv(path: string): Record<string, string>[] {
+    const rows: string[][] = [];
+    let row: string[] = [];
+    let field = '';
+    let quoted = false;
+    const text = read(path);
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+        else if (c === '"') quoted = false;
+        else field += c;
+      } else if (c === '"') quoted = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+      else if (c !== '\r') field += c;
+    }
+    if (field !== '' || row.length > 0) { row.push(field); rows.push(row); }
+    const [header, ...body] = rows;
+    return body.map((cells) => Object.fromEntries(header.map((h, i) => [h, cells[i] ?? ''])));
+  }
+
+  const tkpi = csv('supabase/data/tkpi-2017.csv');
+  const byCode = new Map(tkpi.map((food) => [food.code, food]));
+
+  it('carries every food in the book, once each, under its own code', () => {
+    // TKPI 2017 lists 1,146 foods: a group letter, R (raw) or P (processed),
+    // and three digits.
+    expect(tkpi).toHaveLength(1146);
+    expect(byCode.size).toBe(1146);
+    for (const food of tkpi) expect(food.code).toMatch(/^[A-Q][RP]\d{3}$/);
+    expect(byCode.get('DR008')?.name).toBe('Bayam, segar');
+    expect(byCode.get('DR008')?.iron_mg).toBe('3.5');
+  });
+
+  it('withholds a value no food can have rather than adding it into a day', () => {
+    // Copper entered in micrograms (100-300 "mg" in fruit), a thiamin of 200 mg.
+    const limits: Record<string, number> = {
+      ash_g: 60, potassium_mg: 6000, copper_mg: 15, zinc_mg: 20,
+      thiamin_mg: 10, riboflavin_mg: 10, niacin_mg: 60,
+    };
+    for (const food of tkpi) {
+      for (const [column, limit] of Object.entries(limits)) {
+        const value = food[column] === '' ? null : Number(food[column]);
+        expect(`${food.code} ${column}: ${value !== null && value > limit ? value : 'ok'}`).toBe(
+          `${food.code} ${column}: ok`
+        );
+      }
+      for (const column of food.withheld.split(' ').filter(Boolean)) {
+        expect(`${food.code} ${column}: ${food[column]}`).toBe(`${food.code} ${column}: `);
+      }
+    }
+    expect(byCode.get('NR016')?.withheld).toBe('thiamin_mg');
+  });
+
+  it('lends a USDA figure only where the food is named, matched and explained', () => {
+    const mapping = csv('supabase/data/usda-fdc-mapping.csv');
+    expect(mapping.length).toBeGreaterThan(40);
+    for (const lent of mapping) {
+      expect(`${lent.tkpi_code}: ${byCode.get(lent.tkpi_code)?.name}`).toBe(`${lent.tkpi_code}: ${lent.tkpi_name}`);
+      expect(lent.fdc_id).toMatch(/^\d+$/);
+      expect(lent.usda_description.length).toBeGreaterThan(0);
+      expect(lent.rationale.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('gives a deck food a composition only where its protein agrees with the deck', () => {
+    for (const deck of csv('supabase/data/deck-foods.csv')) {
+      expect(deck.rationale.length).toBeGreaterThan(0);
+      if (deck.tkpi_code === '') continue;
+      const book = Number(byCode.get(deck.tkpi_code)?.protein_g);
+      const deckProtein = Number(deck.deck_protein_per_100g);
+      expect(Math.abs(book - deckProtein) / deckProtein).toBeLessThanOrEqual(0.11);
+    }
+  });
+
+  it('leaves the decks’ own portions as the decks wrote them', () => {
+    // A deck food's macros are the deck's; only its micronutrients come from
+    // the composition table.
+    const portionUpdates = seed.split(/;\s*\n/).filter((s) => /update public\.food_portions/.test(s));
+    expect(portionUpdates).toHaveLength(1);
+    expect(portionUpdates[0]).toMatch(/fi\.source = 'tkpi'/);
+    expect(seed).not.toMatch(/update public\.food_items[\s\S]*?source like 'week/);
+  });
+
+  it('keeps a missing macro missing, and a missing micronutrient out of its total', () => {
+    expect(compositionCode).toMatch(/when bool_or\(fp\.kcal is null\)\s+then null/);
+    expect(compositionCode).toMatch(/'counted', count\(each\.amount\)/);
+    expect(compositionCode).toMatch(/'missing', count\(\*\) - count\(each\.amount\)/);
+    expect(compositionCode).toMatch(/when count\(each\.amount\) = 0 then null/);
+    expect(compositionCode).not.toMatch(/coalesce\([^)]*amount/);
+  });
+
+  it('is read by signed-in users and written by nobody on a phone', () => {
+    expect(compositionCode).toMatch(/alter table public\.food_nutrients enable row level security/);
+    const policies = [...compositionCode.matchAll(/create policy "[^"]+" on public\.food_nutrients\s+for (\w+) to (\w+)/g)];
+    expect(policies.map((p) => `${p[1]} ${p[2]}`)).toEqual(['select authenticated']);
+  });
+
+  it('computes only a day the caller may see, and gives anon nothing', () => {
+    expect(compositionCode).toMatch(/security definer\s+set search_path = ''/);
+    expect(compositionCode).toContain('private.can_see_participant(r.participant_id)');
+    expect(compositionSql).toMatch(
+      /revoke all on function public\.compute_recall_nutrition\(uuid\) from public, anon/
+    );
+  });
+});

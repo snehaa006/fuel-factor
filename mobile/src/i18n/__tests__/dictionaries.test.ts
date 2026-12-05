@@ -104,6 +104,12 @@ describe('the Indonesian dictionary', () => {
         '.mascot.fuelFactor',
         '.nudge.domains.protein',
         '.recall.macros.protein_g',
+        // Vitamin, magnesium and omega-3 are spelled the same in Indonesian.
+        '.recall.micronutrients.epa_dha_mg',
+        '.recall.micronutrients.magnesium_mg',
+        '.recall.micronutrients.riboflavin_mg',
+        '.recall.micronutrients.vitamin_c_mg',
+        '.recall.micronutrients.vitamin_d_mcg',
         // "ORBIT" is the Indonesian word too, and "4/9" is a number.
         '.rocket.fuelShort',
         '.rocket.orbitCaps',
