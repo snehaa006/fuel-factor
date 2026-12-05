@@ -9,15 +9,24 @@ flag, profile or script can produce a build that draws from sample data.
 
 | Surface | Serves |
 |---|---|
-| **Expo Go link**, `preview` channel | `main`, the real app |
-| **Android APK**, `share` channel | `main`, the real app (installs update on next launch) |
+| **Expo Go link**, `preview` channel | `4cb6e2e`, the real app: `main` plus the calendar and the food composition table, from the branch `claude/determined-pascal-jlwm3a` |
+| **Android APK**, `share` channel | The same as the Expo Go link (installs update on next launch) |
 | **Web app**, <https://fuel-factor-expo-go.vercel.app> | `main`, the real app, opened in any phone's or laptop's browser. **The demo build**: a release build, no dev menu, nothing to install. Deployed by Vercel on every push to `main` |
 | **Expo Go route**, same host | `main`, for Expo Go only (`exps://fuel-factor-expo-go.vercel.app`). A developer tool: shake opens Expo Go's menu |
 | **Confirmation page**, Vercel `fuel-factor` | Where the sign-up email lands. Static, one file |
-| **Supabase** `nprvrlpkdrgckzceyryc` | 29 of the repo's 31 migrations (parental consent and the rocket race applied 5 December); all four weeks, badges, the food database; the pitch's demo squad, Jakarta Youth Football (see `supabase/README.md`). **Not yet applied:** `20261205000001_food_composition` and seed `0026` (TKPI 2017 and micronutrients), and `20261206000001_training_calendar` (the schedule), both on the branch only |
+| **Supabase** `nprvrlpkdrgckzceyryc` | All 31 of the repo's migrations and every seed through `0026` (parental consent and the rocket race, the food composition table with seed `0026`, and the training calendar all applied 5 December); all four weeks, badges, the food database; the pitch's demo squad, Jakarta Youth Football (see `supabase/README.md`) |
 
 Both phone channels were last published on **5 December 2026 from
-`3044025` on `main`**: **parental consent in the app (UU PDP 2022), the
+`4cb6e2e` on the branch `claude/determined-pascal-jlwm3a`, which is not yet
+on `main`**: **the training calendar with meal reminders, and the food
+composition table with micronutrients** (steps 34 and 35), on top of
+everything below. **The web app and the Expo Go route follow `main` on
+Vercel, so they do not carry it yet**; they will when the branch is merged.
+Publishing again from `main` before that merge would take both back off the
+phones. Checked: all four channel/platform pairs serve these update ids.
+
+Before that, both were published on 5 December 2026 from
+`3044025` on `main`: **parental consent in the app (UU PDP 2022), the
 clinical safeguards and the rocket race** (steps 32 and 33), on top of
 everything below. EAS records the commit as `c32f9ea`: the same code, which
 reached `main` re-authored as `3044025`. The web app and the Expo Go route
@@ -38,12 +47,15 @@ Checked: all four channel/platform pairs serve these update ids.
 
 | Channel | Update group | Previous group, to roll back to |
 |---|---|---|
-| `preview` | `061285ee-7f4e-4505-b644-82821364aa16` | `8cce438a-c2ca-4267-a209-07a577aba9ae`, then `172fc36a-ef20-408d-8824-7c4ff2ccd1e6` |
-| `share` | `c67a6633-cb9e-4c12-8594-5274d105adac` | `526370c1-3870-411f-87c0-c64b06fc6d9c`, then `ccb081dc-48f7-4348-8fdf-c832a29b8e7e` |
+| `preview` | `09dc69f7-15cb-4eff-8a21-1f3f9d0fab58` | `061285ee-7f4e-4505-b644-82821364aa16`, then `8cce438a-c2ca-4267-a209-07a577aba9ae` |
+| `share` | `01e3e32e-ea3b-4ae3-9286-84cf5bc7dc57` | `c67a6633-cb9e-4c12-8594-5274d105adac`, then `526370c1-3870-411f-87c0-c64b06fc6d9c` |
 
 **Rolling back the phones does not roll back the database.** An older bundle
 cannot record a parent's consent, so on the database as it is now it cannot
-link a new athlete either; athletes already linked keep working.
+link a new athlete either; athletes already linked keep working. Rolling
+back past `09dc69f7` / `01e3e32e` only hides the Schedule screen and the
+micronutrient totals: the calendar table and the new columns are additions
+that an older bundle never reads.
 
 The web app and the self-hosted Expo Go route follow `main` on Vercel, so
 they carry the same code.

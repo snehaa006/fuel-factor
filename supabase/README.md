@@ -265,16 +265,24 @@ a parent or guardian's consent on record. Athletes already linked are not
 affected by that, but the current app asks their parent to sign the next
 time they open it.
 
-**Not yet applied: migration `20261205000001_food_composition` and seed
-`0026`** (step 34 in `docs/SESSION-HANDOFF.md`). Apply the migration first,
-then the seed; the app reads both before and after, so the order against an
-OTA update does not matter. The seed is about 250 KB: through the connector
-it goes in parts, split at its statements.
+**Migration `20261205000001_food_composition` and seed `0026` are on the
+live project** (5 December, step 34 in `docs/SESSION-HANDOFF.md`). The seed
+is about 250 KB, too much for one call through the connector, so its 1,146
+TKPI rows were staged in a real table (`private.seed_tkpi_2017`) a part at a
+time, each part checked against the file, and the rest of the seed then ran
+from there as one transaction, which dropped the staging table. Checked
+afterwards against a local Postgres loaded with every migration and seed:
+1,529 TKPI foods, 1,198 with a code, 183 added, 7,668 portions and 1,203
+nutrient rows, and the same checksums for the foods, portions and nutrients.
+(Sort with `collate "C"` when comparing: the live database sorts text by
+`en_US.UTF-8`, a fresh local one by its own locale, and the checksums of a
+sorted list differ by that alone.)
 
-**Not yet applied: migration `20261206000001_training_calendar`** (step 35).
-Apply it before the OTA update that adds the Schedule screen: without the
-table the screen says the calendar could not be read, and Today's plan card
-stays hidden.
+**Migration `20261206000001_training_calendar` is on the live project** (5
+December, step 35), applied before the update that adds the Schedule screen.
+Checked afterwards: row level security is on with its three policies, anon
+can neither read the table nor call its two helpers, and the security
+advisor raises nothing new.
 
 **Every other migration and seed here is on the live project.** The
 check-in's and the reflection's -- `20261127000001_weekly_logs`,

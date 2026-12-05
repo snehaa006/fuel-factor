@@ -1074,8 +1074,10 @@ Sneha passed on the programme's "Clinical Guidelines Repository" and its
 database brief: TKPI 2017 to "replace or augment" the old table "for better
 micronutrient coverage on Indonesian foods", USDA FoodData Central as the
 fallback "for omega-3, Vitamin D, and calcium", OpenFoodFacts for barcodes
-later. **On the branch only: the migration and seed are not on the live
-project, and no update has been published.**
+later. **Live since 5 December: the migration and seed are on the live
+project and both phone channels carry the app side (update groups
+`09dc69f7` and `01e3e32e`, from `4cb6e2e`). Not on `main` yet, so the web
+app does not.**
 
 *The data.* The official TKPI 2017 PDF from the Kemenkes repository, parsed
 by position into all 1,146 foods and their 22 figures
@@ -1112,9 +1114,11 @@ Theo, after talking it over with Sofia: "add calendars for each training
 session and match day with times, so we can remind or support them with the
 meal suggestions according to their performance times." Sneha chose phone
 notifications (which need a new APK) and a calendar the coach sets for the
-squad, with athletes adding their own. **On the branch only: the migration
-is not on the live project, no update has been published, and no APK has
-been built.**
+squad, with athletes adding their own. **Live since 5 December: the
+migration is on the live project, both phone channels carry it (update
+groups `09dc69f7` and `01e3e32e`, from `4cb6e2e`), and a new APK with
+`expo-notifications` is built (`docs/RUNNING-IT.md`). Not on `main` yet, so
+the web app does not.**
 
 *The schema.* Migration `20261206000001_training_calendar`: one table,
 `calendar_events`. A row is a squad event (`team_id`: the team's coach
@@ -1899,7 +1903,9 @@ status bar as a white silhouette on transparent; the app has none of its
 own, so the reminders show Android's default. The `android-icon-monochrome.png`
 in `mobile/assets/images` is the Expo template's logo, not ours, so it was
 not used. A 96 px white-on-transparent mark from the brand board goes in
-`app.json`'s `expo-notifications` plugin as `icon`, before the APK is built.
+`app.json`'s `expo-notifications` plugin as `icon`. The APK of 5 December was
+built without one, as Sneha asked for the APK now; the icon is native, so it
+needs one more APK build when it arrives (an OTA update cannot carry it).
 
 **Both brand boards are now in the repository** and the app is built from them:
 `design-system/brand/brand-board.jpg` and `mascot-board.jpg`. The icon, the
