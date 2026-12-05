@@ -238,7 +238,7 @@ schema, and ran after them.
 | `0015_week3_week4_advice.sql` | 3 advice rules, every message copied from 0013 and 0014: the week 3 pre-sleep snack and the deck's "3–4: drink more today", and the week 4 top-up snack the hour before a session. Unreviewed, like every rule |
 | `0016_checkin_questions.sql` | Each week's behaviour question for the Sunday check-in. Week 2 verbatim from the week 3 message, week 3 from its challenge slide; weeks 1 and 4 worded from the answers the tracker holds for them (`source = 'tracker-answers'`). None reviewed |
 | `0017_demo_squad_weekly_logs.sql` | The WEEKLY LOG tab's 12 rows for the demo squad's Jeongho, Theo and Jacob, verbatim from the tracker (26 November) |
-| `0025_add_framed_advice.sql` | The clinical safeguards' "add more of X, never you ate too little": rewrites `no_carbs_in_slot`, `urine_five_or_worse` and `no_protein_breakfast` (English and Bahasa) to lead with what to add. `0002`, `0010` and `0018` carry the same wording for a fresh project. Still unreviewed. **Not on the live project yet** (4 December) |
+| `0025_add_framed_advice.sql` | The clinical safeguards' "add more of X, never you ate too little": rewrites `no_carbs_in_slot`, `urine_five_or_worse` and `no_protein_breakfast` (English and Bahasa) to lead with what to add. `0002`, `0010` and `0018` carry the same wording for a fresh project. Still unreviewed. **On the live project** (5 December) |
 | `0024_meal_templates.sql` | The programme's general meal templates (not personalised, per Sofia): game day, around training, a day of protein, before bed; 15 steps, English and Bahasa. **On the live project** (2 December) |
 | `0023_quiz_badges.sql` | Four mini quiz badges: Quick Learner, Four Quizzes, Full Marks, Top of the Class. **On the live project** (28 November) |
 | `0022_weekly_quiz.sql` | The mini quiz: one question per day's fun fact, 28 in all, three options each, English and Bahasa; every right answer is its fact's own. **On the live project** (28 November) |
@@ -247,16 +247,22 @@ schema, and ran after them.
 | `0019_daily_facts.sql` | The fact of the day: 7 per week, one per day, in each week's lesson order, in the lesson's own figures (checked by `daily-facts-seed.test.ts`), with Bahasa. Unreviewed. **On the live project** (28 November) |
 | `0018_advice_bahasa.sql` | Bahasa Indonesia for the 12 advice cards (`message_id`), the app's translation, unreviewed. **On the live project** (27 November) |
 
-**Not yet on the live project (4 December 2026):** migrations
-`20261204000001_guardian_consent` and `20261204000002_team_fuel`, and seed
-`0025`. Apply them in that order: `team_fuel` calls
-`private.consent_withdrawn`, which the consent migration creates. Apply the
-consent migration
-*before* publishing the app that asks for the guardian consent, and know
-that once it is applied, an older copy of the app can no longer link a new
-athlete: the database refuses `claim_participant` and `join_team` without a
-parent or guardian's consent on record, which an older app has no way to
-give. Athletes already linked are not affected by the migration itself.
+**Applied 5 December 2026:** migrations `20261204000001_guardian_consent`
+and `20261204000002_team_fuel`, in that order, and seed `0025`, through the
+Supabase connector, followed the same day by the OTA update that asks for the
+consent. Checked afterwards: 29 migrations; row level security on
+`guardian_consents` with its one read policy and the trigger on
+`participant_profiles`; `anon` refused by `team_fuel`, `record_guardian_consent`
+and the consents table; the three advice sentences reworded. The security
+advisor reports only the deliberate security-definer RPC lint (now 13
+functions) and leaked-password protection. Data untouched: 12 participants,
+6 of them linked to accounts, 0 consents.
+
+Since then **an app without the consent screen can no longer link a new
+athlete**: the database refuses `claim_participant` and `join_team` without
+a parent or guardian's consent on record. Athletes already linked are not
+affected by that, but the current app asks their parent to sign the next
+time they open it.
 
 **Every other migration and seed here is on the live project.** The
 check-in's and the reflection's -- `20261127000001_weekly_logs`,
@@ -504,6 +510,7 @@ the same). `anon` cannot call it. App tier; nothing is added to the
 research tables or the export. The app reads it with
 `fetchTeamFuel` in `mobile/src/lib/fuel.ts`, and hides the race if the
 function is missing, so the OTA update can go out before or after it.
+**On the live project** since 5 December.
 
 ### consent_ack_at is not consent_signed
 

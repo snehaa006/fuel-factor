@@ -14,10 +14,18 @@ flag, profile or script can produce a build that draws from sample data.
 | **Web app**, <https://fuel-factor-expo-go.vercel.app> | `main`, the real app, opened in any phone's or laptop's browser. **The demo build**: a release build, no dev menu, nothing to install. Deployed by Vercel on every push to `main` |
 | **Expo Go route**, same host | `main`, for Expo Go only (`exps://fuel-factor-expo-go.vercel.app`). A developer tool: shake opens Expo Go's menu |
 | **Confirmation page**, Vercel `fuel-factor` | Where the sign-up email lands. Static, one file |
-| **Supabase** `nprvrlpkdrgckzceyryc` | 27 migrations, every one in the repo (the check-in, the reflection and the fact of the day applied 28 November); all four weeks, badges, the food database; the pitch's demo squad, Jakarta Youth Football (see `supabase/README.md`) |
+| **Supabase** `nprvrlpkdrgckzceyryc` | 29 migrations, every one in the repo (parental consent and the rocket race applied 5 December); all four weeks, badges, the food database; the pitch's demo squad, Jakarta Youth Football (see `supabase/README.md`) |
 
-Both phone channels were last published on **2 December 2026 from `a33c1ed`
-on `main`**: everything up to 25 November plus the language and theme
+Both phone channels were last published on **5 December 2026 from `c32f9ea`
+on branch `claude/determined-pascal-jlwm3a`, not yet merged into `main`**:
+**parental consent in the app (UU PDP 2022), the clinical safeguards and the
+rocket race** (steps 32 and 33), on top of everything below. Until that
+branch is merged, the web app and the Expo Go route on Vercel, which follow
+`main`, are one step behind the phones -- and because the database now
+refuses to link an account to an athlete without a parent's consent, **the
+web app cannot onboard a new athlete until `main` has this code**.
+
+Before that, both were published on 2 December 2026 from `a33c1ed` on `main`: everything up to 25 November plus the language and theme
 switches, Learn week by week (one-card lessons, the fact of the day, this
 week's advice first), the Sunday check-in (steps 23 to 25 in
 `SESSION-HANDOFF.md`), and then **the end-of-programme reflection, the
@@ -32,8 +40,12 @@ Checked: all four channel/platform pairs serve these update ids.
 
 | Channel | Update group | Previous group, to roll back to |
 |---|---|---|
-| `preview` | `8cce438a-c2ca-4267-a209-07a577aba9ae` | `172fc36a-ef20-408d-8824-7c4ff2ccd1e6`, then `a7e1db4e-16be-41c0-9bd4-2eb767ce67f1` |
-| `share` | `526370c1-3870-411f-87c0-c64b06fc6d9c` | `ccb081dc-48f7-4348-8fdf-c832a29b8e7e`, then `b74377cd-5986-4e10-a1d5-369e1c08ae2b` |
+| `preview` | `061285ee-7f4e-4505-b644-82821364aa16` | `8cce438a-c2ca-4267-a209-07a577aba9ae`, then `172fc36a-ef20-408d-8824-7c4ff2ccd1e6` |
+| `share` | `c67a6633-cb9e-4c12-8594-5274d105adac` | `526370c1-3870-411f-87c0-c64b06fc6d9c`, then `ccb081dc-48f7-4348-8fdf-c832a29b8e7e` |
+
+**Rolling back the phones does not roll back the database.** An older bundle
+cannot record a parent's consent, so on the database as it is now it cannot
+link a new athlete either; athletes already linked keep working.
 
 The web app and the self-hosted Expo Go route follow `main` on Vercel, so
 they carry the same code.
