@@ -1117,7 +1117,8 @@ notifications (which need a new APK) and a calendar the coach sets for the
 squad, with athletes adding their own. **Live since 5 December: the
 migration is on the live project, both phone channels carry it (update
 groups `09dc69f7` and `01e3e32e`, from `4cb6e2e`), and a new APK with
-`expo-notifications` is built (`docs/RUNNING-IT.md`). Not on `main` yet, so
+`expo-notifications` is built, the one to hand out now (its link is in
+`docs/RUNNING-IT.md`). Not on `main` yet, so
 the web app does not.**
 
 *The schema.* Migration `20261206000001_training_calendar`: one table,
