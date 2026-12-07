@@ -1162,7 +1162,17 @@ and says "Reminders need the newest Fuel Factor app" instead of failing; the
 calendar and plan work there and in the browser. Needs a new APK
 (`eas build --profile share --platform android`).
 
-**1722 tests pass.**
+**Step 36** — Show the password while typing it (7 December). Sneha, from
+the APK, with "Invalid login credentials" on screen: "Password screen, add
+view option". An eye in the password field of both sign-ins, the athlete's
+and the coach's (`components/credential-fields.tsx`, the one place both
+draw it). Tap it and the password shows, still editable; the eye is struck
+through and reads "Hide password" ("Sembunyikan kata sandi"); tap again to
+hide it. It starts hidden every time the screen opens and nothing is saved.
+Drawn with `react-native-svg` like the app's other icons, so it needs no new
+APK: it reaches the phones as an ordinary update.
+
+**1727 tests pass.**
 
 `cd mobile && npm run check` runs theme generation, typecheck,
 lint and tests. Run it before saying anything is done.

@@ -49,6 +49,8 @@ export const en = {
     password: 'PASSWORD',
     passwordLabel: 'Password',
     newPasswordHint: 'At least 6 characters',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
   },
 
   signIn: {
