@@ -54,6 +54,8 @@ export const id: Strings = {
     password: 'KATA SANDI',
     passwordLabel: 'Kata sandi',
     newPasswordHint: 'Minimal 6 karakter',
+    showPassword: 'Tampilkan kata sandi',
+    hidePassword: 'Sembunyikan kata sandi',
   },
 
   signIn: {
