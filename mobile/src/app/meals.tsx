@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -28,6 +29,9 @@ export default function Meals() {
   const state = useMealTemplates();
   const m = t.meals;
   const pick = (en: string | null, id: string | null) => (language === 'id' && id ? id : en);
+  const [open, setOpen] = useState<string[]>([]);
+  const toggle = (code: string) =>
+    setOpen((now) => (now.includes(code) ? now.filter((c) => c !== code) : [...now, code]));
 
   const step = (s: MealStep, timed: boolean, last: boolean) => {
     const label = pick(s.timeLabel, s.timeLabelId);
@@ -58,6 +62,7 @@ export default function Meals() {
   const template = (tpl: MealTemplate) => {
     const timed = tpl.steps.some((s) => s.timeLabel !== null);
     const intro = pick(tpl.intro, tpl.introId);
+    const isOpen = open.includes(tpl.code);
     return (
       <View
         key={tpl.code}
@@ -69,23 +74,38 @@ export default function Meals() {
           gap: spacing['space-3'],
         }}
       >
-        <View style={{ gap: 2 }}>
-          <Text style={[typography['heading-l'], { color: colors.ink }]}>{pick(tpl.title, tpl.titleId)}</Text>
-          {intro !== null && (
-            <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>{intro}</Text>
-          )}
-        </View>
-        <View>{tpl.steps.map((s, i) => step(s, timed, i === tpl.steps.length - 1))}</View>
-        <Text style={[typography['body-s'], { color: colors['ink-faint'] }]}>
-          {m.from(m.sources[tpl.source] ?? tpl.source)}
-        </Text>
+        {/* Folded to its title until tapped: four whole templates at once
+            is a wall. The steps are the programme's, word for word. */}
+        <Pressable
+          onPress={() => toggle(tpl.code)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: isOpen }}
+          testID={`meal-template-${tpl.code}-toggle`}
+          style={styles.head}
+        >
+          <View style={{ gap: 2, flex: 1 }}>
+            <Text style={[typography['heading-l'], { color: colors.ink }]}>{pick(tpl.title, tpl.titleId)}</Text>
+            {intro !== null && (
+              <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>{intro}</Text>
+            )}
+          </View>
+          <Text style={[typography['heading-l'], { color: colors['air-deep'] }]}>{isOpen ? '−' : '+'}</Text>
+        </Pressable>
+        {isOpen && (
+          <>
+            <View>{tpl.steps.map((s, i) => step(s, timed, i === tpl.steps.length - 1))}</View>
+            <Text style={[typography['body-s'], { color: colors['ink-faint'] }]}>
+              {m.from(m.sources[tpl.source] ?? tpl.source)}
+            </Text>
+          </>
+        )}
       </View>
     );
   };
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" testID="meals-back">
           <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.common.back}</Text>
         </Pressable>
@@ -134,9 +154,10 @@ export default function Meals() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
   step: { flexDirection: 'row', gap: 12 },
   rail: { width: 14, alignItems: 'center' },
   dot: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, marginTop: 2 },
   line: { width: 2, flex: 1, marginTop: 2 },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
 });

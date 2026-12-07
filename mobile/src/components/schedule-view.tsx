@@ -157,7 +157,7 @@ export function ScheduleView({ mode, owner, today }: ScheduleViewProps) {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" testID="schedule-back">
           <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.common.back}</Text>
         </Pressable>
@@ -225,7 +225,7 @@ export function ScheduleView({ mode, owner, today }: ScheduleViewProps) {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   badge: { paddingHorizontal: 10, paddingVertical: 2, overflow: 'hidden' },
   actions: { flexDirection: 'row', flexWrap: 'wrap' },

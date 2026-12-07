@@ -216,13 +216,15 @@ describe('Today’s plan card', () => {
     expect(screen.queryByTestId('schedule-today')).toBeNull();
   });
 
-  it('shows today’s session, tomorrow’s match, and the plan on the clock', async () => {
+  it('shows today’s session, tomorrow’s match, and the plan on the clock a tap away', async () => {
     await render(<ScheduleToday today={TODAY} />);
     expect(await screen.findByTestId('schedule-today')).toBeTruthy();
     expect(screen.getByTestId('schedule-today-event-sq')).toHaveTextContent(/Training.*16:00/);
     expect(screen.getByTestId('schedule-today-event-match')).toHaveTextContent(/09:00/);
     // Not the athlete's own gym session tomorrow: only a match has a night before.
     expect(screen.queryByTestId('schedule-today-event-mine')).toBeNull();
+    expect(screen.queryByTestId('schedule-today-plan')).toBeNull();
+    await fireEvent.press(screen.getByTestId('schedule-today-toggle'));
     expect(screen.getByTestId('schedule-today-plan-clock-1')).toBeTruthy();
     expect(screen.getByText('Carb-load dinner + 8–9 hrs sleep')).toBeTruthy();
   });

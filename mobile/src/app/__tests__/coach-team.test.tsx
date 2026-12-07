@@ -186,7 +186,7 @@ describe('copying the code', () => {
     fireEvent.press(screen.getByTestId('team-copy-code'));
     await waitFor(() => expect(mockCopy).toHaveBeenCalledWith('FUEL01'));
     await waitFor(() =>
-      expect(screen.getByTestId('team-copy-code')).toHaveTextContent('Copied ✓')
+      expect(screen.getByTestId('team-copy-code')).toHaveTextContent('Copied')
     );
   });
 
@@ -211,7 +211,7 @@ describe('copying the code', () => {
     await waitFor(() =>
       expect(screen.getByTestId('team-copy-failed')).toHaveTextContent(/Press and hold the code/)
     );
-    expect(screen.getByTestId('team-copy-code')).toHaveTextContent('Copy the code');
+    expect(screen.getByTestId('team-copy-code')).toHaveTextContent('Copy code');
   });
 
   it('leaves the code selectable, which needs no clipboard at all', async () => {

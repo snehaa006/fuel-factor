@@ -39,25 +39,21 @@ export function CoachSidebar({
     {
       key: 'team',
       label: m.teamAndCodes,
-      detail: m.teamAndCodesDetail,
       onPress: () => router.push('/coach/team'),
     },
     {
       key: 'schedule',
       label: m.schedule,
-      detail: m.coachScheduleDetail,
       onPress: () => router.push('/coach/schedule'),
     },
     {
       key: 'assessments',
       label: m.assessments,
-      detail: m.coachAssessmentsDetail,
       onPress: () => router.push('/coach/assessments'),
     },
     {
       key: 'export',
       label: m.export,
-      detail: m.exportDetail,
       onPress: () => router.push('/coach/export'),
     },
     {

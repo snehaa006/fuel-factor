@@ -36,7 +36,7 @@ export function RatingScale({ label, value, onChange, testID }: RatingScaleProps
           testID={testID ? `${testID}-value` : undefined}
           style={[typography['body-s'], { color: value === null ? colors['ink-faint'] : colors['pisang-deep'] }]}
         >
-          {value === null ? t.scales.notAnswered : value}
+          {value === null ? '' : value}
         </Text>
       </View>
       <View style={styles.scale}>

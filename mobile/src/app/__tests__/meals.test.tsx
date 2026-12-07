@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import Meals from '@/app/meals';
 import { resetPreferencesForTests, setLanguage } from '@/lib/preferences';
@@ -39,7 +39,7 @@ beforeEach(async () => {
 describe('the meal templates screen', () => {
   it('says the templates are general, not a personal plan', async () => {
     await render(<Meals />);
-    expect(screen.getByText(/the same for every athlete\. Not a personal plan/)).toBeTruthy();
+    expect(screen.getByText(/The same for every athlete\. Not a personal plan/)).toBeTruthy();
   });
 
   it('keeps the rule every template follows: a carb and a protein at every meal', async () => {
@@ -47,8 +47,10 @@ describe('the meal templates screen', () => {
     expect(screen.getByTestId('meals-rule')).toHaveTextContent(/Add One Carb to Every Meal.*Add One Protein Source to Every Meal/);
   });
 
-  it('shows each template’s steps and where they come from', async () => {
+  it('shows each template’s steps and where they come from, a tap away', async () => {
     await render(<Meals />);
+    expect(screen.queryByText('From the week 4 slides')).toBeNull();
+    await fireEvent.press(screen.getByTestId('meal-template-game_day-toggle'));
     expect(screen.getByTestId('meal-template-game_day')).toHaveTextContent(/NIGHT BEFORE.*Carb-load dinner/);
     expect(screen.getByText('From the week 4 slides')).toBeTruthy();
   });
@@ -57,6 +59,7 @@ describe('the meal templates screen', () => {
     await act(async () => setLanguage('id'));
     await render(<Meals />);
     expect(screen.getByText('Hari pertandingan')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('meal-template-game_day-toggle'));
     expect(screen.getByText('MALAM SEBELUMNYA')).toBeTruthy();
     expect(screen.getByText('Dari slide minggu 4')).toBeTruthy();
   });

@@ -40,7 +40,7 @@ describe('MealTimeline', () => {
     // The sheet records a tick or no tick. The app adds no judgement.
     await render(<MealTimeline slots={slots} testID="timeline" />);
     const dinner = screen.getByTestId('timeline-dinner');
-    expect(dinner).toHaveTextContent(/Nothing logged yet/);
+    expect(dinner).toHaveTextContent(/^Dinner\s*\+$/);
     expect(dinner).not.toHaveTextContent(/missed|late|skipped/i);
   });
 

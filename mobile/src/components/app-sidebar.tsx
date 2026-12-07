@@ -59,7 +59,6 @@ export function AppSidebar({
           {
             key: 'before',
             label: m.beforeYouStart,
-            detail: m.beforeYouStartDetail,
             onPress: () => router.replace('/before-you-start'),
           },
           { key: 'recall', label: m.recall, onPress: () => router.push('/recall') },
@@ -72,19 +71,16 @@ export function AppSidebar({
           {
             key: 'meals',
             label: m.meals,
-            detail: m.mealsDetail,
             onPress: () => router.push('/meals'),
           },
           {
             key: 'schedule',
             label: m.schedule,
-            detail: m.scheduleDetail,
             onPress: () => router.push('/schedule'),
           },
           {
             key: 'gaps',
             label: m.gaps,
-            detail: m.gapsDetail,
             onPress: () => router.push('/gaps'),
           },
           { key: 'team', label: m.team, onPress: () => router.push('/team') },

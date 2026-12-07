@@ -166,7 +166,7 @@ describe('the coach dashboard', () => {
   it('shows the counts a coach opens this for', async () => {
     await render(<Coach />);
     expect(screen.getByTestId('athlete-p-theo-counts')).toHaveTextContent(
-      'Logged 11 days · breakfast 6 · 2 of 8 days inside the band'
+      '11 days logged · 6 breakfasts · 2/8 in band'
     );
   });
 
@@ -174,9 +174,7 @@ describe('the coach dashboard', () => {
     // Jeongho's weight disagrees between the tracker's tabs, so there is no
     // band to judge him against. "0 of 0 inside" would read as a failure.
     await render(<Coach />);
-    expect(screen.getByTestId('athlete-p-jeongho-counts')).toHaveTextContent(
-      /no day could be measured against the band/
-    );
+    expect(screen.getByTestId('athlete-p-jeongho-counts')).toHaveTextContent(/no band yet$/);
   });
 
   it('shows both flags with the threshold they fired on', async () => {
@@ -199,10 +197,14 @@ describe('the coach dashboard', () => {
     expect(screen.getByTestId('coach-empty')).toBeTruthy();
   });
 
-  it('opens each athlete’s fuel-gap charts', async () => {
+  it('opens each athlete’s fuel-gap charts from the whole card', async () => {
     await render(<Coach />);
     const first = DEMO_COACH_VIEW.athletes[0];
-    fireEvent.press(screen.getByTestId(`athlete-${first.participantId}-gaps`));
+    expect(screen.getByTestId(`athlete-${first.participantId}-gaps`)).toHaveProp(
+      'accessibilityLabel',
+      `See ${first.name}’s fuel gaps`
+    );
+    await fireEvent.press(screen.getByTestId(`athlete-${first.participantId}-gaps`));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/coach/athlete/[id]',
       params: { id: first.participantId },
@@ -278,7 +280,7 @@ describe('what only the coach sees', () => {
   it('names every flagged athlete at the top, and says flags are the coach’s alone', async () => {
     mockUseCoach.mockReturnValue(withFlags());
     await render(<Coach />);
-    expect(screen.getByTestId('coach-needs-attention')).toHaveTextContent(/Athletes never see them/);
+    expect(screen.getByTestId('coach-needs-attention')).toHaveTextContent(/Only you see these\. Athletes never do\./);
     expect(screen.getByTestId('coach-needs-attention-p-theo')).toBeTruthy();
     expect(screen.queryByTestId('coach-needs-attention-p-jacob')).toBeNull();
   });
@@ -289,7 +291,7 @@ describe('what only the coach sees', () => {
     expect(screen.queryByTestId('coach-needs-attention')).toBeNull();
   });
 
-  it('shows whose parent signed, and how to reach them', async () => {
+  it('leaves a signed consent to the athlete’s own page', async () => {
     mockUseCoach.mockReturnValue(
       ready({
         athletes: [
@@ -313,8 +315,8 @@ describe('what only the coach sees', () => {
       })
     );
     await render(<Coach />);
-    expect(screen.getByTestId('athlete-p-jacob-consent')).toHaveTextContent(/Parent Example/);
-    expect(screen.getByTestId('athlete-p-jacob-consent')).toHaveTextContent(/0812 0000 0000/);
+    expect(screen.queryByTestId('athlete-p-jacob-consent-missing')).toBeNull();
+    expect(screen.getByTestId('athlete-p-jacob')).not.toHaveTextContent(/Parent Example/);
   });
 
   it('says when no parent has signed in the app yet', async () => {

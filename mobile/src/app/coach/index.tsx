@@ -1,6 +1,6 @@
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { longDate } from '@/components/calendar';
@@ -47,8 +47,9 @@ import type { Strings } from '@/i18n/en';
  * is named at the top under *Needs attention*, so a coach does not have to
  * scroll a squad to find them.
  *
- * Each card also says whose parent or guardian consented and how to reach
- * them, or that nobody has yet. An athlete whose parent withdrew consent is
+ * A card says when no parent or guardian has consented yet. Who did, and how
+ * to reach them, is one tap away on the athlete's own page, which is where
+ * the whole card leads. An athlete whose parent withdrew consent is
  * gone from the roster -- the database stops showing a coach their rows --
  * and is named once, at the foot, so the coach knows why.
  *
@@ -165,7 +166,7 @@ function CoachDashboard() {
   if (state.status === 'needs-code') {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-        <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+        <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
           <Text style={[typography['display-l'], { color: colors.ink }]}>{t.coach.coach}</Text>
           <Text style={[typography['body-m'], { color: colors['ink-muted'] }]}>
             {/* Said plainly: the athletes' code does not open this. */}
@@ -237,7 +238,7 @@ function CoachDashboard() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         <View style={styles.title}>
           <SidebarButton onPress={() => setMenuOpen(true)} testID="coach-menu" />
           {/* Shrinks beside the menu button so a long team name wraps onto a
@@ -308,76 +309,79 @@ function AthleteCard({ athlete }: { athlete: CoachAthlete }) {
   const { colors, radius, spacing, typography } = useTheme();
   const t = useStrings();
 
+  // The whole card opens the days behind the count: intake against the
+  // programme's targets, as bar charts, the same ones the athlete sees.
   return (
-    <View
-      testID={`athlete-${athlete.participantId}`}
-      style={{
-        backgroundColor: colors['surface-raised'],
-        borderRadius: radius['radius-lg'],
-        padding: spacing['space-4'],
-        gap: spacing['space-2'],
-      }}
+    <Pressable
+      testID={`athlete-${athlete.participantId}-gaps`}
+      accessibilityRole="button"
+      accessibilityLabel={t.coach.seeGapsFor(athlete.name)}
+      onPress={() => router.push({ pathname: '/coach/athlete/[id]', params: { id: athlete.participantId } })}
+      style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
     >
-      <View style={styles.header}>
-        <Text style={[typography['heading-m'], { color: colors.ink }]}>{athlete.name}</Text>
-        {/* The live bit a coach opens this for. */}
-        <View
-          testID={`athlete-${athlete.participantId}-today`}
-          style={[
-            styles.dot,
-            {
-              borderRadius: radius['radius-pill'],
-              backgroundColor: athlete.loggedToday ? colors.pisang : colors['surface-sunken'],
-            },
-          ]}
-        />
-      </View>
-
-      <Text
-        testID={`athlete-${athlete.participantId}-counts`}
-        style={[typography['body-s'], { color: colors['ink-muted'] }]}
+      <View
+        testID={`athlete-${athlete.participantId}`}
+        style={{
+          backgroundColor: colors['surface-raised'],
+          borderRadius: radius['radius-lg'],
+          padding: spacing['space-4'],
+          gap: spacing['space-2'],
+        }}
       >
-        {t.coach.counts(athlete.daysLogged, athlete.breakfastDays)}
-        {/* Days that could be judged at all, stated, because two of the three
-            athletes have an unconfirmed weight and without one there is no
-            band to judge against. */}
-        {athlete.daysWithBand === 0
-          ? t.coach.noDayMeasured
-          : t.coach.insideBand(athlete.insideBand, athlete.daysWithBand)}
-      </Text>
-
-      {athlete.flags.map((flag) => (
-        <View
-          key={flag.code}
-          testID={`athlete-${athlete.participantId}-flag-${flag.code}`}
-          style={{
-            backgroundColor: colors['cabai-tint'],
-            borderRadius: radius['radius-md'],
-            padding: spacing['space-3'],
-            gap: 2,
-          }}
-        >
-          <Text style={[typography.label, { color: colors['cabai-deep'] }]}>{flagTitle(flag, t)}</Text>
-          <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>{flagDetail(flag, t)}</Text>
+        <View style={styles.header}>
+          <Text style={[typography['heading-m'], { color: colors.ink, flex: 1 }]}>{athlete.name}</Text>
+          {/* The live bit a coach opens this for. */}
+          <View
+            testID={`athlete-${athlete.participantId}-today`}
+            style={[
+              styles.dot,
+              {
+                borderRadius: radius['radius-pill'],
+                backgroundColor: athlete.loggedToday ? colors.pisang : colors['surface-sunken'],
+              },
+            ]}
+          />
+          <Text
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+            style={[typography['heading-m'], { color: colors['ink-muted'], marginLeft: spacing['space-3'] }]}
+          >
+            ›
+          </Text>
         </View>
-      ))}
 
-      <ConsentLine athlete={athlete} />
+        <Text
+          testID={`athlete-${athlete.participantId}-counts`}
+          style={[typography['body-s'], { color: colors['ink-muted'] }]}
+        >
+          {t.coach.counts(athlete.daysLogged, athlete.breakfastDays)}
+          {/* Days that could be judged at all, stated, because two of the three
+              athletes have an unconfirmed weight and without one there is no
+              band to judge against. */}
+          {athlete.daysWithBand === 0
+            ? t.coach.noDayMeasured
+            : t.coach.insideBand(athlete.insideBand, athlete.daysWithBand)}
+        </Text>
 
-      {/* The days behind the count: intake against the programme's targets,
-          as bar charts, the same ones the athlete sees. */}
-      <View style={{ marginTop: spacing['space-1'] }}>
-        <PushButton
-          label={t.coach.seeGaps}
-          variant="ghost"
-          fullWidth
-          testID={`athlete-${athlete.participantId}-gaps`}
-          onPress={() =>
-            router.push({ pathname: '/coach/athlete/[id]', params: { id: athlete.participantId } })
-          }
-        />
+        {athlete.flags.map((flag) => (
+          <View
+            key={flag.code}
+            testID={`athlete-${athlete.participantId}-flag-${flag.code}`}
+            style={{
+              backgroundColor: colors['cabai-tint'],
+              borderRadius: radius['radius-md'],
+              padding: spacing['space-3'],
+              gap: 2,
+            }}
+          >
+            <Text style={[typography.label, { color: colors['cabai-deep'] }]}>{flagTitle(flag, t)}</Text>
+            <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>{flagDetail(flag, t)}</Text>
+          </View>
+        ))}
+
+        <ConsentLine athlete={athlete} />
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -449,28 +453,16 @@ function NeedsAttention({ athletes }: { athletes: CoachAthlete[] }) {
   );
 }
 
-/** Whose parent or guardian consented, and how to reach them; or that nobody has yet. */
+/**
+ * That nobody has consented in the app yet. A consent that was given is
+ * on the athlete's own page, with who signed and how to reach them.
+ */
 function ConsentLine({ athlete }: { athlete: CoachAthlete }) {
   const { colors, radius, spacing, typography } = useTheme();
   const t = useStrings();
   const consent = athlete.consent ?? { kind: 'missing' as const };
 
-  if (consent.kind === 'given') {
-    const r = consent.record;
-    return (
-      <Text
-        testID={`athlete-${athlete.participantId}-consent`}
-        style={[typography['body-s'], { color: colors['ink-muted'] }]}
-      >
-        {t.coach.consentGiven(
-          r.guardianName,
-          t.guardian.relationships[r.relationship],
-          longDate(r.signedAt.slice(0, 10), t),
-          r.guardianContact
-        )}
-      </Text>
-    );
-  }
+  if (consent.kind === 'given') return null;
 
   // Withdrawn athletes never reach here: their rows are no longer the
   // coach's to read, so they are listed by `WithdrawnCard` instead.
@@ -517,7 +509,7 @@ function WithdrawnCard({ athlete }: { athlete: WithdrawnAthlete }) {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   titleText: { flex: 1 },

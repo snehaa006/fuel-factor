@@ -59,7 +59,7 @@ export default function CoachTeamScreen() {
 
   const frame = (children: React.ReactNode) => (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         {back}
         {children}
       </ScrollView>
@@ -183,7 +183,7 @@ export default function CoachTeamScreen() {
       <View>
         <Text style={[typography['display-l'], { color: colors.ink }]}>{team.name}</Text>
         <Text testID="team-count" style={[typography['body-m'], { color: colors['ink-muted'] }]}>
-          {t.coach.teamCount(team.athletes, state.email)}
+          {t.coach.teamCount(team.athletes)}
         </Text>
       </View>
 
@@ -393,5 +393,5 @@ function ProgrammeStart({
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
 });

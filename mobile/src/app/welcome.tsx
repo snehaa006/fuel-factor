@@ -152,47 +152,11 @@ export default function Welcome() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-6'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-6'], paddingTop: spacing['space-6'] }, styles.content]}>
         {/* Carried over from the sign-in, and still here because this is the
             screen that asks for consent: the words agreed to should be in the
             language the athlete reads best. */}
         <LanguageSwitch compact testID="welcome-language" />
-
-        {/* Which account is about to be tied to an athlete. It is the one
-            thing on this screen that is irreversible from the phone, so the
-            email is shown rather than assumed, with the way out beside it. */}
-        {signedInAs !== null && (
-          <View
-            testID="signed-in-as"
-            style={[
-              styles.notice,
-              {
-                backgroundColor: colors['surface-raised'],
-                borderRadius: radius['radius-lg'],
-                padding: spacing['space-4'],
-              },
-            ]}
-          >
-            <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.welcome.signedInAs}</Text>
-            <Text style={[typography['body-m'], { color: colors.ink, marginTop: 4 }]}>
-              {signedInAs}
-            </Text>
-            <Pressable
-              onPress={() => {
-                signOut()
-                  .then(() => router.replace('/sign-in'))
-                  .catch((e: unknown) => setError(localised(messageOf(e), t)));
-              }}
-              accessibilityRole="button"
-              testID="welcome-sign-out"
-              style={{ paddingTop: spacing['space-2'] }}
-            >
-              <Text style={[typography['body-s'], { color: colors['air-deep'] }]}>
-                {t.welcome.notYou}
-              </Text>
-            </Pressable>
-          </View>
-        )}
 
         {step === 'checking' && <ActivityIndicator color={colors.pisang} />}
 
@@ -203,9 +167,6 @@ export default function Welcome() {
         {step === 'team' && (
           <View style={{ gap: spacing['space-4'] }}>
             {heading(t.welcome.teamCodeHeading)}
-            <Text style={[typography['body-m'], { color: colors['ink-muted'] }]}>
-              {t.welcome.teamCodeHint}
-            </Text>
             <TextInput
               value={joinCode}
               // Normalised here, not just asked of the keyboard: see
@@ -316,6 +277,30 @@ export default function Welcome() {
             {error}
           </Text>
         )}
+
+        {/* Which account is about to be tied to an athlete. It is the one
+            thing on this screen that is irreversible from the phone, so the
+            email is shown rather than assumed, with the way out beside it --
+            one quiet line at the foot, not a card at the top. */}
+        {signedInAs !== null && (
+          <View testID="signed-in-as" style={[styles.account, { paddingTop: spacing['space-4'] }]}>
+            <Text style={[typography['body-s'], { color: colors['ink-faint'], textAlign: 'center' }]}>
+              {t.welcome.signedInAs(signedInAs)}
+            </Text>
+            <Pressable
+              onPress={() => {
+                signOut()
+                  .then(() => router.replace('/sign-in'))
+                  .catch((e: unknown) => setError(localised(messageOf(e), t)));
+              }}
+              accessibilityRole="button"
+              testID="welcome-sign-out"
+              hitSlop={8}
+            >
+              <Text style={[typography['body-s'], { color: colors['air-deep'] }]}>{t.welcome.notYou}</Text>
+            </Pressable>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -323,7 +308,7 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { paddingBottom: 48, gap: 24 },
-  notice: { gap: 2 },
+  content: { paddingBottom: 64, gap: 24 },
+  account: { alignItems: 'center', gap: 4 },
   row: { gap: 2 },
 });

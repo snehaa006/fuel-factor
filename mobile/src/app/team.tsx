@@ -1,16 +1,15 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BadgeGrid } from '@/components/badge-grid';
-import { MascotBanner } from '@/components/mascot-banner';
 import { LeaderboardRow } from '@/components/leaderboard-row';
 import { RoundelArt, type Roundel } from '@/components/rocket-art';
 import { RocketRace } from '@/components/rocket-race';
 import { TeamCodeCard } from '@/components/team-code-card';
 import { earnedCount } from '@/lib/badges';
 import { FUEL_MAX, highest, type RankedFuel } from '@/lib/fuel';
-import { badgeCue } from '@/lib/mascot-copy';
 import { MONTH_DAYS, myRow } from '@/lib/team';
 import { useTeam } from '@/lib/use-team';
 import { useStrings } from '@/i18n';
@@ -63,7 +62,7 @@ export default function Team() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         <Pressable
           onPress={() => router.back()}
           accessibilityRole="button"
@@ -199,18 +198,6 @@ export default function Team() {
                 {t.team.badgeCount(earnedCount(view.badges), view.badges.length)}
               </Text>
             </View>
-            {(() => {
-              const cue = badgeCue(earnedCount(view.badges), view.badges.length, t);
-              return (
-                <MascotBanner
-                  pose={cue.pose}
-                  message={cue.message}
-                  eyebrow={cue.eyebrow}
-                  motion={cue.motion}
-                  testID="badge-mascot"
-                />
-              );
-            })()}
             {/* Locked badges stay on screen. A badge nobody can see is not a
                 target, and every one of these is earned by logging rather
                 than by eating anything in particular. */}
@@ -252,13 +239,13 @@ function RaceSection({ rows }: { rows: RankedFuel[] }) {
   const t = useStrings();
   const leaders = highest(rows);
   const me = rows.find((r) => r.isMe) ?? null;
+  const [howOpen, setHowOpen] = useState(false);
 
   return (
     <View testID="rocket-section" style={{ marginTop: spacing['space-6'], gap: spacing['space-3'] }}>
       <View style={{ gap: 2 }}>
         <Text style={[typography.label, { color: colors['cabai-deep'] }]}>{t.rocket.raceCaps}</Text>
         <Text style={[typography['heading-l'], { color: colors.ink }]}>{t.rocket.raceTitle}</Text>
-        <Text style={[typography['body-m'], { color: colors['ink-muted'] }]}>{t.rocket.raceLead}</Text>
       </View>
 
       {/* Who is flying highest, in words, before the picture. Shared is
@@ -309,26 +296,44 @@ function RaceSection({ rows }: { rows: RankedFuel[] }) {
         </View>
       )}
 
-      <View
-        testID="rocket-how"
-        style={{
-          backgroundColor: colors['surface-raised'],
-          borderRadius: radius['radius-lg'],
-          padding: spacing['space-4'],
-          gap: spacing['space-2'],
-        }}
+      {/* How to climb, a tap away. What the race never counts stays in
+          sight, because that is the line that matters. */}
+      <Pressable
+        onPress={() => setHowOpen((open) => !open)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: howOpen }}
+        testID="rocket-how-toggle"
+        hitSlop={8}
       >
-        <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.rocket.howCaps}</Text>
-        {t.rocket.how.map((line, i) => (
-          <View key={line} style={styles.howRow}>
-            <RoundelArt kind={HOW_ROUNDELS[i] ?? 'bolt'} size={22} />
-            <Text style={[typography['body-m'], { color: colors.ink, flex: 1 }]}>{line}</Text>
-          </View>
-        ))}
-        <Text testID="rocket-basis" style={[typography['body-s'], { color: colors['ink-faint'] }]}>
-          {t.rocket.basis}
+        <Text style={[typography['body-m'], { color: colors['air-deep'], textAlign: 'center' }]}>
+          {howOpen ? t.rocket.howHide : t.rocket.howShow}
         </Text>
-      </View>
+      </Pressable>
+      {howOpen && (
+        <View
+          testID="rocket-how"
+          style={{
+            backgroundColor: colors['surface-raised'],
+            borderRadius: radius['radius-lg'],
+            padding: spacing['space-4'],
+            gap: spacing['space-2'],
+          }}
+        >
+          <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.rocket.howCaps}</Text>
+          {t.rocket.how.map((line, i) => (
+            <View key={line} style={styles.howRow}>
+              <RoundelArt kind={HOW_ROUNDELS[i] ?? 'bolt'} size={22} />
+              <Text style={[typography['body-m'], { color: colors.ink, flex: 1 }]}>{line}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+      <Text
+        testID="rocket-basis"
+        style={[typography['body-s'], { color: colors['ink-faint'], textAlign: 'center' }]}
+      >
+        {t.rocket.basis}
+      </Text>
     </View>
   );
 }
@@ -343,7 +348,7 @@ export function ordinal(n: number): string {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
   badgeHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   howRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 });

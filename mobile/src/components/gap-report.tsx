@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { shortDate } from '@/components/calendar';
 import { EducationNote } from '@/components/safeguard-notes';
@@ -31,6 +32,7 @@ export type GapReportProps = {
 export function GapReport({ analysis, reader, testID = 'gaps' }: GapReportProps) {
   const { colors, radius, spacing, typography } = useTheme();
   const t = useStrings();
+  const [keyOpen, setKeyOpen] = useState(false);
   const logged = analysis.days.length;
   // Read as dates, not as `2026-11-01`: nobody should have to parse ISO.
   const from = shortDate(analysis.from, t);
@@ -68,25 +70,39 @@ export function GapReport({ analysis, reader, testID = 'gaps' }: GapReportProps)
       )}
 
       {/* The legend, because three fills and a hollow bar is three things to
-          learn and the charts are worth nothing if they are misread. */}
-      <View
-        style={{
-          marginTop: spacing['space-6'],
-          backgroundColor: colors['surface-raised'],
-          borderRadius: radius['radius-lg'],
-          padding: spacing['space-4'],
-          gap: spacing['space-2'],
-        }}
+          learn and the charts are worth nothing if they are misread. One tap
+          away, for whoever needs it, rather than a card under every visit. */}
+      <Pressable
+        onPress={() => setKeyOpen((open) => !open)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: keyOpen }}
+        testID={`${testID}-key-toggle`}
+        style={{ marginTop: spacing['space-4'], paddingVertical: spacing['space-2'] }}
       >
-        <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.gaps.readingTheCharts}</Text>
-        <Key colour={colors.daun} text={t.gaps.inside} />
-        <Key
-          colour={roomColour(reader, colors)}
-          text={reader === 'athlete' ? t.gaps.roomToAdd : t.gaps.below}
-        />
-        <Key colour={colors.pisang} text={t.gaps.above} />
-        <Key colour={null} text={t.gaps.notEnough} />
-      </View>
+        <Text style={[typography['body-s'], { color: colors['air-deep'] }]}>
+          {keyOpen ? t.gaps.hideKey : t.gaps.howToRead}
+        </Text>
+      </Pressable>
+      {keyOpen && (
+        <View
+          testID={`${testID}-key`}
+          style={{
+            backgroundColor: colors['surface-raised'],
+            borderRadius: radius['radius-lg'],
+            padding: spacing['space-4'],
+            gap: spacing['space-2'],
+          }}
+        >
+          <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.gaps.readingTheCharts}</Text>
+          <Key colour={colors.daun} text={t.gaps.inside} />
+          <Key
+            colour={roomColour(reader, colors)}
+            text={reader === 'athlete' ? t.gaps.roomToAdd : t.gaps.below}
+          />
+          <Key colour={colors.pisang} text={t.gaps.above} />
+          <Key colour={null} text={t.gaps.notEnough} />
+        </View>
+      )}
 
       <EducationNote testID={`${testID}-education`} />
     </View>

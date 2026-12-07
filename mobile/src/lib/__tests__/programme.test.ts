@@ -61,7 +61,7 @@ describe('isProgrammeOpen', () => {
 describe('waitingLine', () => {
   it('names the day and the wait', () => {
     expect(waitingLine(programmeState('2026-11-10', '2026-11-01'))).toBe(
-      'The programme starts in 9 days, on 2026-11-10.'
+      'The programme starts Tue 10 Nov. 9 days to go.'
     );
   });
 

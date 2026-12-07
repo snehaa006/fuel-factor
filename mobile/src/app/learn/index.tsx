@@ -3,10 +3,9 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { shortDate } from '@/components/calendar';
-import { MascotBanner } from '@/components/mascot-banner';
 import { EducationNote } from '@/components/safeguard-notes';
 import type { Week } from '@/lib/learn';
-import { learnCue } from '@/lib/mascot-copy';
+import { useQuizResults } from '@/lib/quiz';
 import { useParticipantId } from '@/lib/use-foods';
 import { useWeeks } from '@/lib/use-learn';
 import { useProgramme } from '@/lib/use-programme';
@@ -40,6 +39,8 @@ export default function Learn() {
   const participantId = useParticipantId();
   const checked = useCheckedWeeks(participantId);
   const checkedWeeks = checked.status === 'ready' ? checked.weeks : [];
+  const quiz = useQuizResults(participantId);
+  const quizResults = quiz.status === 'ready' ? quiz.results : [];
 
   if (state.status === 'loading' || programme.status === 'loading') {
     return (
@@ -69,7 +70,7 @@ export default function Learn() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         <Pressable
           onPress={() => router.back()}
           accessibilityRole="button"
@@ -82,38 +83,24 @@ export default function Learn() {
         <Text style={[typography['display-l'], { color: colors.ink, marginTop: spacing['space-2'] }]}>
           {t.learn.title}
         </Text>
-        <View style={{ marginTop: spacing['space-4'] }}>
-          <MascotBanner
-            pose={learnCue(t).pose}
-            message={learnCue(t).message}
-            eyebrow={learnCue(t).eyebrow}
-            motion={learnCue(t).motion}
-            testID="learn-mascot"
-          />
-        </View>
-
         {/* The programme's meal templates: general, the same for everyone. */}
         <Pressable
           onPress={() => router.push('/meals')}
           accessibilityRole="button"
           testID="learn-meals"
-          style={({ pressed }) => ({
-            marginTop: spacing['space-4'],
-            backgroundColor: pressed ? colors['pisang-tint'] : colors['surface-raised'],
-            borderColor: colors.pisang,
-            borderWidth: 1.5,
-            borderRadius: 16,
-            padding: spacing['space-4'],
-            gap: 2,
-          })}
+          style={({ pressed }) => [
+            styles.mealsRow,
+            {
+              marginTop: spacing['space-4'],
+              backgroundColor: pressed ? colors['pisang-tint'] : colors['surface-raised'],
+              borderRadius: radius['radius-lg'],
+              paddingVertical: spacing['space-3'],
+              paddingHorizontal: spacing['space-4'],
+            },
+          ]}
         >
-          <Text style={[typography.label, { color: colors['pisang-deep'] }]}>
-            {t.meals.cardTitle.toUpperCase()}
-          </Text>
-          <Text style={[typography['body-m'], { color: colors.ink }]}>{t.meals.cardBody}</Text>
-          <Text style={[typography.label, { color: colors['air-deep'], marginTop: spacing['space-2'] }]}>
-            {t.meals.cardCta}
-          </Text>
+          <Text style={[typography['heading-m'], { color: colors.ink }]}>{t.meals.cardTitle}</Text>
+          <Text style={[typography['heading-m'], { color: colors['air-deep'] }]}>›</Text>
         </Pressable>
 
         <View style={{ marginTop: spacing['space-6'], gap: spacing['space-3'] }}>
@@ -123,19 +110,12 @@ export default function Learn() {
             const done = checkedWeeks.includes(week.weekNumber);
             // Only once the lookup answered: no link onto a check-in that cannot load.
             const due = checked.status === 'ready' && checkInOpen(week.weekNumber, programmeState);
+            const score = quizResults.find((r) => r.week === week.weekNumber);
+            // The card is a View so the check-in and quiz links can sit in
+            // it without nesting one button inside another.
             return (
-              <Pressable
+              <View
                 key={week.weekNumber}
-                disabled={!open}
-                onPress={() => router.push(`/learn/${week.weekNumber}`)}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: !open }}
-                accessibilityLabel={
-                  week.unlocked
-                    ? t.learn.weekOpen(week.weekNumber, content(week.theme))
-                    : t.learn.weekNotWritten(week.weekNumber)
-                }
-                testID={`week-${week.weekNumber}`}
                 style={{
                   backgroundColor: open
                     ? current
@@ -149,40 +129,54 @@ export default function Learn() {
                   gap: spacing['space-1'],
                 }}
               >
-                <View style={styles.eyebrow}>
-                  <Text style={[typography.label, { color: colors['ink-muted'] }]}>
-                    {t.learn.weekCaps(week.weekNumber)}
-                  </Text>
-                  {current && (
-                    <Text testID={`week-${week.weekNumber}-current`} style={[typography.label, { color: colors['pisang-deep'] }]}>
-                      {t.weekly.thisWeek}
-                    </Text>
-                  )}
-                  {access.state === 'past' && week.unlocked && (
-                    <Text style={[typography.label, { color: colors['daun-deep'] }]}>
-                      {t.weekly.doneCaps}
-                    </Text>
-                  )}
-                </View>
-                <Text
-                  style={[typography['heading-l'], { color: open ? colors.ink : colors['ink-faint'] }]}
+                <Pressable
+                  disabled={!open}
+                  onPress={() => router.push(`/learn/${week.weekNumber}`)}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: !open }}
+                  accessibilityLabel={
+                    week.unlocked
+                      ? t.learn.weekOpen(week.weekNumber, content(week.theme))
+                      : t.learn.weekNotWritten(week.weekNumber)
+                  }
+                  testID={`week-${week.weekNumber}`}
+                  style={{ gap: spacing['space-1'] }}
                 >
-                  {/* No theme invented for a week the programme has not written. */}
-                  {content(week.theme) ?? t.learn.notWrittenYet}
-                </Text>
-                {open && week.challenge !== null && (
-                  <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>
-                    {t.learn.challenge(content(week.challenge) ?? week.challenge)}
-                  </Text>
-                )}
-                {access.state === 'future' && week.unlocked && (
+                  <View style={styles.eyebrow}>
+                    <Text style={[typography.label, { color: colors['ink-muted'] }]}>
+                      {t.learn.weekCaps(week.weekNumber)}
+                    </Text>
+                    {current && (
+                      <Text testID={`week-${week.weekNumber}-current`} style={[typography.label, { color: colors['pisang-deep'] }]}>
+                        {t.weekly.thisWeek}
+                      </Text>
+                    )}
+                    {access.state === 'past' && week.unlocked && (
+                      <Text style={[typography.label, { color: colors['daun-deep'] }]}>
+                        {t.weekly.doneCaps}
+                      </Text>
+                    )}
+                  </View>
                   <Text
-                    testID={`week-${week.weekNumber}-opens`}
-                    style={[typography['body-s'], { color: colors['ink-muted'] }]}
+                    style={[typography['heading-l'], { color: open ? colors.ink : colors['ink-faint'] }]}
                   >
-                    {t.weekly.opensOn(shortDate(access.opensOn, t))}
+                    {/* No theme invented for a week the programme has not written. */}
+                    {content(week.theme) ?? t.learn.notWrittenYet}
                   </Text>
-                )}
+                  {open && week.challenge !== null && (
+                    <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>
+                      {t.learn.challenge(content(week.challenge) ?? week.challenge)}
+                    </Text>
+                  )}
+                  {access.state === 'future' && week.unlocked && (
+                    <Text
+                      testID={`week-${week.weekNumber}-opens`}
+                      style={[typography['body-s'], { color: colors['ink-muted'] }]}
+                    >
+                      {t.weekly.opensOn(shortDate(access.opensOn, t))}
+                    </Text>
+                  )}
+                </Pressable>
                 {due && (
                   <Pressable
                     onPress={() => router.push(`/learn/check/${week.weekNumber}`)}
@@ -200,7 +194,21 @@ export default function Learn() {
                     </Text>
                   </Pressable>
                 )}
-              </Pressable>
+                {/* The week's quiz score, and the way back into it. Today
+                    only asks for the quiz; the score lives here. */}
+                {score !== undefined && (
+                  <Pressable
+                    onPress={() => router.push(`/learn/quiz/${week.weekNumber}`)}
+                    accessibilityRole="button"
+                    testID={`week-${week.weekNumber}-quiz`}
+                    hitSlop={6}
+                  >
+                    <Text style={[typography['body-s'], { color: colors['air-deep'] }]}>
+                      {t.quiz.scoreLine(score.score, score.total)}
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
             );
           })}
         </View>
@@ -222,6 +230,7 @@ function ordered(weeks: Week[], programme: Parameters<typeof weekAccess>[1]) {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
   eyebrow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  mealsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });

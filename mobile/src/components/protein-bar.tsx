@@ -10,6 +10,8 @@ export type ProteinBarProps = {
   band: CarbBand | null;
   /** Items logged that carry no protein figure, so the total is a floor. */
   itemsWithoutFigures: number;
+  /** Drawn inside another card (Today's fuel card), so without its own. */
+  bare?: boolean;
   testID?: string;
 };
 
@@ -25,7 +27,7 @@ export type ProteinBarProps = {
  * visible on the bar; turning it into a verdict is what the advice cards do,
  * and they only say the deck's own sentences.
  */
-export function ProteinBar({ eaten, band, itemsWithoutFigures, testID }: ProteinBarProps) {
+export function ProteinBar({ eaten, band, itemsWithoutFigures, bare = false, testID }: ProteinBarProps) {
   const { colors, radius, spacing, typography } = useTheme();
   const t = useStrings();
 
@@ -38,12 +40,14 @@ export function ProteinBar({ eaten, band, itemsWithoutFigures, testID }: Protein
       testID={testID}
       style={[
         styles.card,
-        {
-          backgroundColor: colors['surface-raised'],
-          borderRadius: radius['radius-lg'],
-          padding: spacing['space-4'],
-          gap: spacing['space-2'],
-        },
+        bare
+          ? { gap: spacing['space-2'] }
+          : {
+              backgroundColor: colors['surface-raised'],
+              borderRadius: radius['radius-lg'],
+              padding: spacing['space-4'],
+              gap: spacing['space-2'],
+            },
       ]}
     >
       <View style={styles.row}>

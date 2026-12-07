@@ -58,7 +58,7 @@ export function ExportSheets() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" testID="export-back">
           <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.common.back}</Text>
         </Pressable>
@@ -83,16 +83,23 @@ export function ExportSheets() {
                   gap: spacing['space-2'],
                 }}
               >
-                <Text style={[typography['heading-m'], { color: colors.ink }]}>{e.sheets[key] ?? key}</Text>
-                <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>{e.details[key]}</Text>
-                <PushButton
-                  label={s?.state === 'working' ? e.working : e.download}
-                  disabled={s?.state === 'working'}
-                  testID={`export-${key}-download`}
-                  onPress={() => {
-                    download(key).catch(() => {});
-                  }}
-                />
+                {/* One row per tab: its name and a small caption, with the
+                    download beside it rather than under it. */}
+                <View style={styles.row}>
+                  <View style={styles.name}>
+                    <Text style={[typography['heading-m'], { color: colors.ink }]}>{e.sheets[key] ?? key}</Text>
+                    <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>{e.details[key]}</Text>
+                  </View>
+                  <PushButton
+                    label={s?.state === 'working' ? e.working : e.download}
+                    variant="ghost"
+                    disabled={s?.state === 'working'}
+                    testID={`export-${key}-download`}
+                    onPress={() => {
+                      download(key).catch(() => {});
+                    }}
+                  />
+                </View>
                 {s?.state === 'done' && (
                   <Text
                     testID={`export-${key}-done`}
@@ -121,5 +128,7 @@ export function ExportSheets() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  name: { flex: 1, gap: 2 },
 });

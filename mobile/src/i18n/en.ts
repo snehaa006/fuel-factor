@@ -56,7 +56,6 @@ export const en = {
   signIn: {
     welcomeBack: 'Welcome back',
     makeAccount: 'Make your account',
-    signInLead: 'Sign in to pick up where you left off.',
     signUpLead: 'You’ll enter your team code next.',
     createAccount: 'Create my account',
   },
@@ -64,16 +63,14 @@ export const en = {
   coachAccount: {
     signInTitle: 'Coach sign-in',
     signUpTitle: 'New coach account',
-    lead: 'Sign in to manage your team.',
     createAccount: 'Create the account',
   },
 
   consent: {
     heading: 'Before you start',
-    whatItIs:
-      'Fuel Factor records what you eat and shows you and your coach where your fuel gaps are. It is part of a school nutrition programme.',
+    whatItIs: 'Fuel Factor records what you eat and shows you and your coach where your fuel gaps are.',
     whatItIsNot:
-      'It never sets a weight goal, never tells you to eat less, and never calls a food bad. Nothing it shows you is a substitute for advice from a dietitian or a doctor.',
+      'It never sets a weight goal, never tells you to eat less and never calls a food bad. It doesn’t replace a dietitian or a doctor.',
   },
 
   /**
@@ -83,8 +80,7 @@ export const en = {
    */
   guardian: {
     handoffTitle: 'Hand the phone to your parent or guardian',
-    handoffBody:
-      'Before you start, a parent or guardian has to read what Fuel Factor collects and agree to it. It takes about three minutes, and it has to be them, not you.',
+    handoffBody: 'They read what the app collects and agree to it. It takes about 3 minutes, and it has to be them.',
     iAmTheGuardian: 'I am the parent or guardian',
     noticeTitle: 'Fuel Factor: information and consent for parents and guardians',
     noticeLead: 'Please read this before you agree. You can withdraw your consent at any time.',
@@ -160,7 +156,7 @@ export const en = {
       string
     >,
     contact: 'Your phone number or email',
-    contactHint: 'So the programme can confirm it was you, and reach you about the data.',
+    contactHint: 'So the programme can check it was you.',
     confirmCaps: 'PLEASE CONFIRM',
     signatureCaps: 'SIGNATURE',
     signature: 'Type your full name to sign',
@@ -168,17 +164,16 @@ export const en = {
     signatureMismatch: 'The signature has to be your full name, exactly as you typed it above.',
     sign: 'Sign and agree',
     signing: 'Signing…',
-    incomplete: 'Fill in every field and tick every statement to sign.',
+    incomplete: 'Fill in everything and tick each box to sign.',
     withdrawnBefore: (date: string) =>
       `Consent was withdrawn on ${date}. The app collects nothing until a parent or guardian signs again.`,
     handBack: 'Thank you. You can hand the phone back now.',
   },
 
   welcome: {
-    signedInAs: 'SIGNED IN AS',
+    signedInAs: (email: string) => `Signed in as ${email}`,
     notYou: 'Not you? Sign out',
     teamCodeHeading: 'Your team code',
-    teamCodeHint: 'Six letters and numbers, like K7XRMP.',
     teamCodeLabel: 'Team code',
     looking: 'Looking…',
     findTeam: 'Find my team',
@@ -192,15 +187,16 @@ export const en = {
 
   join: {
     heading: 'About you',
-    invitedTo: (team: string) => `You have been invited to ${team}.`,
-    onlyName: 'Only your name is required. Leave anything you don’t know blank.',
+    invitedTo: (team: string) => `You’re joining ${team}.`,
+    more: 'Add more (optional)',
+    less: 'Hide the optional bits',
     name: 'Name',
     namePlaceholder: 'Your name',
     sport: 'Sport',
     sportPlaceholder: 'Football',
     age: 'Age',
     ageLabel: (band: string) => `Age ${band}`,
-    measurements: 'Measurements — all optional',
+    measurements: 'Measurements',
     measurementLabel: (label: string, unit: string) => `${label} in ${unit}`,
     parentContact: 'Parent or guardian contact',
     anythingElse: 'Anything else',
@@ -240,27 +236,19 @@ export const en = {
     close: 'Close the menu',
     profile: 'Profile',
     beforeYouStart: 'Before you start',
-    beforeYouStartDetail: 'Your three baseline recall days',
     recall: 'Food recall',
     assessments: 'Assessments',
     today: 'Today',
     learn: 'Learn',
     gaps: 'Fuel gaps',
-    gapsDetail: 'Your last fortnight against the programme',
     team: 'Team',
     progress: 'Progress',
     signOut: 'Sign out',
     squad: 'Squad',
     teamAndCodes: 'Team and codes',
-    teamAndCodesDetail: 'The join code to hand out, and day one of the four weeks.',
-    coachAssessmentsDetail: 'Week 0 and Week 4 measures.',
     export: 'Export data',
     meals: 'Meal templates',
     schedule: 'Schedule',
-    scheduleDetail: 'Training, matches and when to eat',
-    coachScheduleDetail: 'The squad’s training and matches.',
-    mealsDetail: 'Game day, around training, before bed.',
-    exportDetail: 'The squad’s rows as CSV, one file per tracker tab.',
   },
 
   mascot: {
@@ -271,7 +259,7 @@ export const en = {
     allSix: 'ALL SIX',
     everyMeal: 'Every meal logged today.',
     inProgress: 'IN PROGRESS',
-    slotsLogged: (logged: number, total: number) => `${logged} of ${total} slots logged today.`,
+    slotsLogged: (logged: number, total: number) => `${logged} of ${total} meals logged today.`,
     nothingYet: 'NOTHING YET',
     firstBadge: 'Log once to earn your first badge.',
     theLot: 'THE LOT',
@@ -294,13 +282,12 @@ export const en = {
     signingOut: 'Signing out…',
     yesSignOut: 'Yes, sign out',
     staySignedIn: 'Stay signed in',
-    teamCodeHint: 'Teammates join with this code. Copy it into your team chat.',
+    teamCodeHint: 'Teammates join with this code.',
     theProgramme: 'THE PROGRAMME',
     sport: 'Sport',
     age: 'Age',
     programmeStarts: 'Programme starts',
     coachNotSet: 'Your coach has not set it',
-    followUpOpens: (weeks: number) => `The follow-up recall opens ${weeks} weeks after that day.`,
     measurements: 'MEASUREMENTS',
     coachUpdates: 'Your coach updates these.',
     consent: 'CONSENT',
@@ -308,8 +295,6 @@ export const en = {
     signed: 'Signed',
     notSigned: 'Not recorded as signed',
     acceptedInApp: 'Accepted in the app',
-    consentNote:
-      'The first is the programme’s paper form. The second is this app’s own screen. They are kept apart on purpose.',
     coach: 'Coach',
     noEmail: 'No email on this session',
     yourTeam: 'YOUR TEAM',
@@ -393,7 +378,7 @@ export const en = {
     checkIn: 'Check in',
     /** From day 29: the four weeks are over and only these are left. */
     whatsLeft: 'WHAT’S LEFT',
-    endedOn: (date: string) => `The four weeks ended on ${date}. Meals and the evening check-in are closed.`,
+    endedOn: (date: string) => `Ended ${date}.`,
     recallAllIn: 'Your follow-up food recall is all in.',
     seeYourWeeks: 'See your four weeks',
   },
@@ -417,7 +402,6 @@ export const en = {
 
   timeline: {
     slot: (label: string, logged: boolean) => `${label}, ${logged ? 'logged' : 'not logged yet'}`,
-    nothingLogged: 'Nothing logged yet',
   },
 
   nudge: {
@@ -444,6 +428,10 @@ export const en = {
 
   session: {
     title: 'TRAINING SESSION',
+    add: 'Add your training time',
+    done: 'Done',
+    summary: (from: string, until: string | null) =>
+      until === null ? `Training from ${from} · Edit` : `Training ${from}–${until} · Edit`,
     clearLabel: 'Clear the training session',
     clear: 'Clear',
     starts: 'Starts',
@@ -487,7 +475,6 @@ export const en = {
     nextDay: 'Next day',
     label: (date: string) => `Time machine. Today is ${date}. Choose a date`,
     title: 'TIME MACHINE',
-    realDate: 'REAL DATE',
     hint: 'Pick the day the app treats as today.',
     backToReal: (date: string) => `Back to the real today · ${date}`,
   },
@@ -495,7 +482,8 @@ export const en = {
   photo: {
     cameraDenied: 'Fuel Factor cannot open the camera without permission.',
     libraryDenied: 'Fuel Factor cannot open your photos without permission.',
-    optional: 'PHOTO — OPTIONAL',
+    optional: 'PHOTO (OPTIONAL)',
+    add: '+ Add a photo (optional)',
     yours: 'Your photo for this challenge',
     uploading: 'Uploading…',
     take: 'Take a photo',
@@ -518,13 +506,13 @@ export const en = {
     cancel: 'Cancel',
     cancelCaps: 'CANCEL',
     whatDidYouEat: 'What did you eat?',
-    searchPlaceholder: 'Search 1,300+ foods: nasi, telur, pisang…',
+    searchPlaceholder: 'Search: nasi, telur, pisang…',
     searchLabel: 'Search foods',
     noMatch: (query: string) => `Nothing matches “${query}”. It may not be in the database yet.`,
     per100g: 'per 100 g:',
     portion: 'PORTION',
     howMany: 'HOW MANY',
-    noFigure: 'No figure for this yet — it will still be logged.',
+    noFigure: 'No figure for this yet. It still gets logged.',
     signInToSave: 'Sign in as an athlete to save.',
     add: 'Add to this meal',
   },
@@ -545,14 +533,11 @@ export const en = {
     thisEvening: 'THIS EVENING',
     howWasToday: 'How was today?',
     servings: 'Servings',
-    servingsNote: 'How many you had.',
-    fluid: 'Fluid',
-    fluidNote: 'Millilitres across the whole day.',
+    fluid: 'Fluid (mL)',
     fluidPlaceholder: 'e.g. 2000',
     fluidLabel: 'Fluid in millilitres',
     hydration: 'Hydration',
     howYouFelt: 'How you felt',
-    ratingRange: (max: number) => `1 to ${max}.`,
     anythingElse: 'Anything else',
     notesPlaceholder: 'Illness, a hard session, anything worth noting.',
     notesLabel: 'Notes',
@@ -594,7 +579,6 @@ export const en = {
 
   recall: {
     title: 'Food recall',
-    tellUs: 'Tell us about one whole day of eating.',
     dayChoice: 'Pick one weekend day and two school days.',
     rounds: { baseline: 'Before you start', 'follow-up': 'Four weeks on' } as Record<string, string>,
     daysOf: (done: number, total: number) => `${done} of ${total} days`,
@@ -607,15 +591,13 @@ export const en = {
     dayNotAnswered: (n: number) => `Day ${n}, not answered yet`,
     day: (n: number) => `Day ${n}`,
     dayCaps: (n: number) => `DAY ${n}`,
-    notAnswered: 'Not answered',
     answered: 'Answered',
     noMeals: 'No meals recorded',
     testingMode: 'Testing mode: the four-weeks-on recall is open now instead of after the programme.',
     noStartDate: 'Your coach hasn’t set a start date yet.',
     fillInDay: (n: number) => `Fill in day ${n}`,
     fillAllThree: 'Fill all three in one go',
-    noMealsWritten:
-      'No meals written in yet. The day will still be saved, but it cannot go through the food database without them.',
+    noMealsWritten: 'No meals yet. The day still saves, but we need meals to add up the nutrients.',
     saved: 'Saved',
     saveDay: (n: number) => `Save day ${n}`,
     backToRecall: 'Back to the recall',
@@ -647,11 +629,11 @@ export const en = {
     partialNote:
       'A food with no figure for one of these is left out of that total, so “2 of 3 foods” means the day had at least that much.',
     allThreeDays: 'All three days',
-    oneSitting: 'Fill them in one sitting, or leave and come back — each day is saved as you finish it.',
+    oneSitting: 'Each day saves as you finish it.',
     daysIn: (done: number, total: number) => `${done} of ${total} days in.`,
     tab: (n: number, saved: boolean) => `Day ${n}${saved ? ', saved' : ', not saved yet'}`,
     notYet: 'Not yet',
-    noMealsShort: 'No meals written in yet.',
+    noMealsShort: 'No meals yet.',
     saveAndGo: (n: number) => `Save and go to day ${n}`,
     allIn: 'All three days are in.',
     done: 'Done',
@@ -708,9 +690,6 @@ export const en = {
 
   beforeYouStart: {
     yourSquad: 'YOUR SQUAD',
-    title: 'BEFORE YOU START',
-    allIn: 'ALL THREE ARE IN',
-    firstJob: 'FIRST JOB',
     baselineDone: 'Baseline done. See you on day one.',
     writeDown: 'Write down three normal days of eating.',
     yourThreeDays: 'Your three recall days',
@@ -720,7 +699,7 @@ export const en = {
   programme: {
     noDate: 'Your coach has not set the first day of the programme yet.',
     tomorrow: 'The programme starts tomorrow.',
-    startsIn: (days: number, date: string) => `The programme starts in ${days} days, on ${date}.`,
+    startsIn: (days: number, date: string) => `The programme starts ${date}. ${days} days to go.`,
     dayOf: (day: number, of: number) => `Day ${day} of ${of}.`,
   },
 
@@ -739,7 +718,7 @@ export const en = {
     couldNotOpen: 'Could not open this week',
     backToProgramme: 'Back to the programme',
     learnCaps: '← LEARN',
-    doneToday: 'Done today ✓',
+    doneToday: 'Done today',
     markDone: 'Mark the challenge done',
     lastDone: (date: string) => `Last done ${date}`,
     noFigureYet: 'No figure yet',
@@ -751,12 +730,10 @@ export const en = {
     couldNotLoad: 'Could not load your fuel gaps',
     lastDays: (days: number) => `LAST ${days} DAYS`,
     title: 'Your fuel gaps',
-    whatYourLogShows: 'WHAT YOUR LOG SHOWS',
-    nothingToShow: 'NOTHING TO SHOW YET',
-    everyBar: 'Every bar is one day you logged.',
     logAFewDays: 'Log a few days and this fills in on its own.',
     baselineAgainstNow: 'Baseline against now',
-    backToToday: 'Back to today',
+    howToRead: 'How to read the charts',
+    hideKey: 'Hide the key',
     noDaysBetween: (from: string, to: string) => `No days logged between ${from} and ${to}.`,
     daysBetween: (n: number, from: string, to: string) =>
       `${n} ${n === 1 ? 'day' : 'days'} logged between ${from} and ${to}.`,
@@ -835,7 +812,7 @@ export const en = {
     title: 'Assessments',
     testingMode: 'Testing mode: Week 4 is open now instead of in the programme’s fourth week.',
     coachLead: 'Week 0 and Week 4 measures for each athlete.',
-    athleteLead: 'Week 0 and Week 4 measures. Leave anything you didn’t measure empty.',
+    athleteLead: 'Skip anything you didn’t measure.',
     athleteCaps: 'ATHLETE',
     noAthletes: 'No athletes on this team yet.',
     phases: { pre: 'Week 0', post: 'Week 4' } as Record<string, string>,
@@ -844,8 +821,7 @@ export const en = {
     saved: (phase: string) => `${phase} saved.`,
     save: (phase: string) => `Save ${phase}`,
     fieldLabel: (label: string, phase: string) => `${label}, ${phase}`,
-    autoBest: 'auto: best',
-    autoAverage: 'auto: average',
+    auto: 'Auto',
     fromRecallBreakfast: (value: number, days: number) =>
       `From recall: breakfast on ${value} of ${days} days`,
     recallAverage: (value: number, days: number) =>
@@ -876,8 +852,6 @@ export const en = {
   rocket: {
     raceCaps: 'ROCKET RACE',
     raceTitle: 'Who is flying highest?',
-    raceLead:
-      'Every week you check in, every week’s challenge you finish and your final reflection adds fuel. The fuller the tank, the higher your rocket flies.',
     fuelOf: (n: number, max: number) => `${n} of ${max} fuel`,
     fuelShort: (n: number, max: number) => `${n}/${max}`,
     you: 'You',
@@ -894,6 +868,8 @@ export const en = {
       orbit: 'In orbit',
     } as Record<'pad' | 'liftoff' | 'clouds' | 'space' | 'orbit', string>,
     orbitCaps: 'ORBIT',
+    howShow: 'How do I add fuel?',
+    howHide: 'Hide',
     howCaps: 'HOW TO ADD FUEL',
     how: [
       'Hand in a week’s Sunday check-in',
@@ -921,9 +897,9 @@ export const en = {
     yourTeam: 'Your team',
     rankedOver: (days: number) => `Ranked on days logged over the last ${days} days.`,
     mvp: 'MVP THIS WEEK',
-    mvpShared: 'MVP THIS WEEK — SHARED',
+    mvpShared: 'MVP THIS WEEK · SHARED',
     playerOf: (days: number) => `PLAYER OF THE LAST ${days} DAYS`,
-    playerOfShared: (days: number) => `PLAYER OF THE LAST ${days} DAYS — SHARED`,
+    playerOfShared: (days: number) => `PLAYER OF THE LAST ${days} DAYS · SHARED`,
     noTeammates: 'No teammates yet.',
     logToJoin: 'Log a meal today and you are on the board.',
     youAre: (position: string, days: number, window: number) =>
@@ -957,7 +933,7 @@ export const en = {
   teamCode: {
     title: 'TEAM CODE',
     label: (spaced: string) => `Team code ${spaced}`,
-    copied: 'Copied ✓',
+    copied: 'Copied',
     copy: 'Copy code',
     share: 'Share',
     noClipboard: 'Could not reach the clipboard. Press and hold the code to copy it.',
@@ -992,15 +968,16 @@ export const en = {
       `The four weeks ended on ${date}; daily logging is closed. ${logged} of ${total} logged on the last day · its last ${days} days.`,
     noAthletes: 'No athletes on this team yet.',
     athletesJoin: 'Athletes join with this code.',
-    counts: (days: number, breakfast: number) => `Logged ${days} days · breakfast ${breakfast} · `,
-    noDayMeasured: 'no day could be measured against the band',
-    insideBand: (inside: number, total: number) => `${inside} of ${total} days inside the band`,
+    counts: (days: number, breakfast: number) =>
+      `${days} ${days === 1 ? 'day' : 'days'} logged · ${breakfast} ${breakfast === 1 ? 'breakfast' : 'breakfasts'} · `,
+    noDayMeasured: 'no band yet',
+    insideBand: (inside: number, total: number) => `${inside}/${total} in band`,
     flagUnder: 'UNDER-FUELLING',
     flagHydration: 'HYDRATION',
     flagUnderDetail: (days: number) => `${days} recorded days running below the programme's band.`,
     flagDehydratedDetail: (reading: number, at: number) =>
       `Last urine reading was ${reading}. The tracker's scale calls ${at} or worse act now.`,
-    seeGaps: 'See fuel gaps',
+    seeGapsFor: (name: string) => `See ${name}’s fuel gaps`,
     flagLowIntake: 'LOW LOGGED INTAKE',
     flagLowIntakeDetail: (days: number, kcal: string, latest: string) =>
       `Under ~${kcal} kcal logged on ${days} complete ${days === 1 ? 'day' : 'days'}, most recently ${latest}. For you only: the athlete is never shown this.`,
@@ -1008,7 +985,7 @@ export const en = {
     flagLowEnergyDetail: (days: number) =>
       `Energy logged at 1–3 ("Exhausted / Barely functional") on ${days} check-ins in a row. Please consult a dietitian about this athlete.`,
     needsAttentionCaps: 'NEEDS ATTENTION',
-    flagsPrivate: 'Flags are for you only. Athletes never see them.',
+    flagsPrivate: 'Only you see these. Athletes never do.',
     consentGiven: (name: string, relationship: string, date: string, contact: string) =>
       `Parent consent: ${name} (${relationship}), ${date} · ${contact}`,
     consentMissingCaps: 'NO PARENT CONSENT IN THE APP',
@@ -1032,17 +1009,15 @@ export const en = {
       `Until this day the squad sees their three baseline recall days and nothing else. Logging, the ring and the streak open on it, and the app asks for the recall again ${weeks} weeks later. You can move it afterwards.`,
     creating: 'Creating…',
     createTheTeam: 'Create the team',
-    teamCount: (n: number, email: string | null) =>
-      `${n} ${n === 1 ? 'athlete' : 'athletes'} · signed in as ${email ?? ''}`,
-    teamCodeShare: 'TEAM CODE — SHARE THIS',
-    copied: 'Copied ✓',
-    copyCode: 'Copy the code',
-    copyMessage: 'Copy the message',
+    teamCount: (n: number) => `${n} ${n === 1 ? 'athlete' : 'athletes'}`,
+    teamCodeShare: 'TEAM CODE · SHARE THIS',
+    copied: 'Copied',
+    copyCode: 'Copy code',
+    copyMessage: 'Copy invite',
     noClipboard: 'Could not reach the clipboard. Press and hold the code to copy it.',
     sendInvite: 'Send the invite',
-    linkOpens:
-      'The link opens Fuel Factor in any phone’s browser, with nothing to install. The message carries the code too, for anyone who already has the app.',
-    coachCodeCaps: 'COACH CODE — DO NOT SHARE',
+    linkOpens: 'Opens in any phone’s browser. Nothing to install.',
+    coachCodeCaps: 'COACH CODE · KEEP IT PRIVATE',
     coachCodeNote: 'For other coaches only: it opens every athlete’s logs.',
     fourWeeks: 'The four weeks',
     notSetYet: 'Not set yet. Logging opens on this date.',
@@ -1056,7 +1031,7 @@ export const en = {
     notOnSquad: 'This athlete is not on your squad, or their record could not be read.',
     gapsCaps: (days: number) => `FUEL GAPS · LAST ${days} DAYS`,
     athlete: 'Athlete',
-    whatTheyLogged: 'What they logged against the programme’s own targets. Every bar is one day.',
+    whatTheyLogged: 'Every bar is one day they logged.',
   },
 
   /**
@@ -1093,7 +1068,7 @@ export const en = {
     dayOf: (day: number, week: number) => `Day ${day} of 7 · Week ${week}`,
     funFact: 'Today’s fun fact',
     newFact: 'New fun fact for today',
-    gotIt: 'Got it!',
+    gotIt: 'Got it',
     tryThis: 'TRY THIS',
     tryThisInline: 'Try this:',
     partsCovered: (day: number) => `Part ${day} of 7 of this week’s lesson`,
@@ -1104,7 +1079,7 @@ export const en = {
   checkin: {
     title: (week: number) => `Week ${week} check-in`,
     about: (week: number, theme: string | null) => `About week ${week}${theme ? ` · ${theme}` : ''}`,
-    lead: 'Five quick questions. Your answers go into the programme’s weekly log.',
+    lead: 'Five quick questions about your week.',
     /** The four fixed questions, as Theo sent them in the week 3 message. */
     energy: 'Average training energy last week (1–10)',
     urine: 'Average urine colour — 1 = pale/clear, 8 = dark brown',
@@ -1125,17 +1100,17 @@ export const en = {
     hoursPlaceholder: 'e.g. 8',
     answerPlaceholder: 'Your answer',
     fromLogs: (days: number) =>
-      `Filled in from your daily logs (${days} ${days === 1 ? 'day' : 'days'}). Change anything that’s off.`,
+      `From your logs (${days} ${days === 1 ? 'day' : 'days'}). Change anything that’s off.`,
     breakfastFromLogs: (breakfast: number, days: number) =>
       `Your log has breakfast on ${breakfast} of ${days} days.`,
-    draft: 'Draft question — awaiting the dietitian’s review.',
+    draft: 'Draft question, waiting for the dietitian’s review.',
     notes: 'Anything else (optional)',
     send: 'Send my check-in',
     sending: 'Sending…',
     update: 'Update my check-in',
     alreadyIn: (date: string) => `You checked in on ${date}. You can still change your answers.`,
     thanks: (week: number) => `Week ${week} is in.`,
-    thanksBody: 'Thanks. That’s your row in the programme’s weekly log.',
+    thanksBody: 'Thanks for checking in.',
     done: 'Done',
     stillNeeded: 'Answer all five to send it.',
     noQuestion: 'This week’s own question has not been set yet.',
@@ -1153,7 +1128,7 @@ export const en = {
   /** The end-of-programme reflection: Sofia's three questions and Theo's feedback. */
   reflection: {
     title: 'Looking back',
-    lead: 'Four weeks done. Tell the programme how it went.',
+    lead: 'Four weeks done. How did it go?',
     rating: 'How was the programme? (1–10)',
     liked: 'Did you like it?',
     likedOptions: { Yes: 'Yes', Somewhat: 'Somewhat', No: 'No' } as Record<string, string>,
@@ -1178,7 +1153,7 @@ export const en = {
   /** The coach's research export. */
   export: {
     title: 'Export data',
-    lead: 'Your squad’s rows as CSV, one file per tab of the research tracker. Opens in Google Sheets or Excel.',
+    lead: 'One CSV per tracker tab. Opens in Google Sheets or Excel.',
     sheets: {
       participants: 'Participants',
       daily_logs: 'Daily log',
@@ -1190,12 +1165,12 @@ export const en = {
     } as Record<string, string>,
     details: {
       participants: 'PARTICIPANTS tab',
-      daily_logs: 'DAILY LOG tab: one row per athlete per day',
-      weekly_logs: 'WEEKLY LOG tab: the Sunday check-ins',
-      recalls: 'RECALL tabs, one row per athlete per recall day',
-      assessments: 'ASSESSMENTS tab: Week 0 and Week 4, pre and post',
-      programme_reflections: 'End-of-programme reflections (not a tracker tab yet)',
-      quiz_results: 'Each athlete’s latest score on each week’s 7-question quiz',
+      daily_logs: 'DAILY LOG tab',
+      weekly_logs: 'WEEKLY LOG tab',
+      recalls: 'RECALL tabs',
+      assessments: 'ASSESSMENTS tab',
+      programme_reflections: 'Not a tracker tab yet',
+      quiz_results: 'Latest score, each week',
     } as Record<string, string>,
     download: 'Download',
     working: 'Preparing…',
@@ -1226,6 +1201,7 @@ export const en = {
     promptCta: 'Start →',
     lineDone: (week: number, score: number, total: number) => `Week ${week} quiz: ${score}/${total}`,
     retake: 'Retake',
+    scoreLine: (score: number, total: number) => `Quiz ${score}/${total} · Retake →`,
     signIn: 'Sign in as an athlete to take the quiz.',
     newBadge: 'NEW BADGE',
     seeBadges: 'See all badges',
@@ -1235,7 +1211,7 @@ export const en = {
   /** The programme's general meal templates (Sofia: "It isn't personalised"). */
   meals: {
     title: 'Meal templates',
-    lead: 'The programme’s templates, the same for every athlete. Not a personal plan: that needs a dietitian.',
+    lead: 'The same for every athlete. Not a personal plan: that needs a dietitian.',
     rule: 'EVERY MEAL',
     from: (source: string) => `From the ${source}`,
     sources: {
@@ -1245,13 +1221,11 @@ export const en = {
       'week-4-guide': 'week 4 guide',
     } as Record<string, string>,
     cardTitle: 'Meal templates',
-    cardBody: 'Game day, around training, a day of protein, before bed.',
-    cardCta: 'Open →',
   },
   schedule: {
     title: 'Schedule',
-    lead: 'Your squad’s training and matches, and any sessions you add. Each one shows the programme’s meal plan at its times.',
-    leadCoach: 'Training and matches for the whole squad. Every athlete sees them, with the programme’s meal plan at those times.',
+    lead: 'Training, matches and your own sessions, each with its meal plan.',
+    leadCoach: 'The squad’s training and matches. Athletes see each one with its meal plan.',
     kinds: { training: 'Training', match: 'Match' } as Record<'training' | 'match', string>,
     squad: 'Squad',
     mine: 'Yours',
@@ -1292,7 +1266,7 @@ export const en = {
     afterEnd: 'When it ends',
     noEndTime: 'The end time is not set, so the recovery step has no clock time.',
     reminders: 'Meal reminders',
-    remindersDetail: 'A notification at each time in the plan: 1–2 hours before training, an hour before a match, when it ends, and at 18:00 the night before a match.',
+    remindersDetail: 'A nudge at each time in the meal plan.',
     remindersOn: 'On',
     remindersOff: 'Off',
     remindersLabel: (on: boolean) => `Meal reminders, ${on ? 'on' : 'off'}`,

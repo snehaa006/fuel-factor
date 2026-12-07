@@ -106,7 +106,7 @@ export function GuardianConsentForm({ onDone, withdrawnOn = null, testID = 'guar
     return (
       <View testID={`${testID}-handoff`} style={{ gap: spacing['space-4'] }}>
         <View style={{ alignItems: 'center' }}>
-          <Mascot pose={cue.pose} size={160} motion={cue.motion} testID={`${testID}-mascot`} />
+          <Mascot pose={cue.pose} size={120} motion={cue.motion} testID={`${testID}-mascot`} />
         </View>
         <Text style={[typography['display-l'], { color: colors.ink }]}>{g.handoffTitle}</Text>
         {withdrawnOn !== null && (

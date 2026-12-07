@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import { GapReport } from '@/components/gap-report';
 import { LessonCard } from '@/components/lesson-card';
@@ -51,6 +51,7 @@ describe('the gap charts an athlete reads', () => {
 
   it('keys a day under the band as room to add, not as below it', async () => {
     await render(<GapReport analysis={analysis} reader="athlete" />);
+    await fireEvent.press(screen.getByTestId('gaps-key-toggle'));
     expect(screen.getByText('Room to add more')).toBeTruthy();
     expect(screen.queryByText('Below it')).toBeNull();
   });
@@ -63,6 +64,7 @@ describe('the gap charts an athlete reads', () => {
   it('leaves the coach’s reading as it was', async () => {
     await render(<GapReport analysis={analysis} reader="coach" />);
     expect(screen.getByTestId('gap-carb-headline')).toHaveTextContent(/fell below the programme’s carbohydrate band/);
+    await fireEvent.press(screen.getByTestId('gaps-key-toggle'));
     expect(screen.getByText('Below it')).toBeTruthy();
   });
 });

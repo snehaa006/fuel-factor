@@ -67,7 +67,7 @@ describe('Today once the four weeks are over', () => {
   it('says the programme is complete and when it ended', async () => {
     await render(<Today />);
     expect(screen.getByText('PROGRAMME COMPLETE')).toBeTruthy();
-    expect(screen.getByTestId('programme-ended')).toHaveTextContent(/ended on .*24 November/);
+    expect(screen.getByTestId('day-mascot-detail')).toHaveTextContent('Ended Tue 24 Nov.');
   });
 
   it('asks for no meals, no evening check-in and no fact of the day', async () => {

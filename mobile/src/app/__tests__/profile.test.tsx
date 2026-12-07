@@ -124,7 +124,7 @@ describe('an athlete’s profile', () => {
   it('shows the programme date once there is one', async () => {
     athlete({ programmeStartsOn: '2026-11-10' });
     await render(<Profile />);
-    expect(screen.getByTestId('profile-programme')).toHaveTextContent('Tuesday 10 November 2026');
+    expect(screen.getByTestId('profile-programme')).toHaveTextContent('Tue 10 Nov');
   });
 });
 

@@ -93,6 +93,20 @@ describe('on Today', () => {
     expect(screen.getByTestId('quiz-prompt-done')).toHaveTextContent('Week 1 quiz: 6/7', { exact: false });
   });
 
+  it('leaves the score to Learn when Today asks it to', async () => {
+    mockResults = { status: 'ready', results: [{ week: 1, score: 6, total: 7, answers: [] }] };
+    await render(
+      <QuizPrompt
+        programme={programmeState('2026-10-28', '2026-11-03')}
+        participantId="p-theo"
+        onOpen={() => {}}
+        showDone={false}
+      />
+    );
+    expect(screen.queryByTestId('quiz-prompt-done')).toBeNull();
+    expect(screen.queryByTestId('quiz-prompt')).toBeNull();
+  });
+
   it('offers nothing before the week’s seventh day', async () => {
     await render(<QuizPrompt programme={programmeState('2026-10-28', '2026-11-01')} participantId="p-theo" onOpen={() => {}} />);
     expect(screen.queryByTestId('quiz-prompt')).toBeNull();

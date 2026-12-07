@@ -103,6 +103,12 @@ export function isProgrammeOpen(state: ProgrammeState): boolean {
 }
 
 /** What the athlete is told while they wait. */
+/** "Mon 23 Nov": the day, not the database's 2026-11-23. */
+function dayAndMonth(iso: string, t: Strings): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return t.dates.short(t.dates.shortWeekdays[d.getUTCDay()], d.getUTCDate(), t.dates.shortMonths[d.getUTCMonth()]);
+}
+
 export function waitingLine(state: ProgrammeState, t: Strings = en): string {
   switch (state.status) {
     case 'no-date':
@@ -110,7 +116,7 @@ export function waitingLine(state: ProgrammeState, t: Strings = en): string {
     case 'before':
       return state.daysUntil === 1
         ? t.programme.tomorrow
-        : t.programme.startsIn(state.daysUntil, state.startsOn);
+        : t.programme.startsIn(state.daysUntil, dayAndMonth(state.startsOn, t));
     case 'open':
       return t.programme.dayOf(state.day, state.of);
   }

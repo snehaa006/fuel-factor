@@ -151,7 +151,7 @@ export function AssessmentForm({
                       {formatValue(derivedValue(def))}
                     </Text>
                     <Text style={[typography['body-s'], { color: colors['ink-faint'], textAlign: 'right' }]}>
-                      {def.derived.how === 'max' ? t.assess.autoBest : t.assess.autoAverage}
+                      {t.assess.auto}
                     </Text>
                   </View>
                 ) : (

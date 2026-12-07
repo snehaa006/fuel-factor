@@ -11,7 +11,6 @@ import { Stepper } from '@/components/stepper';
 import { UrineScale } from '@/components/urine-scale';
 import {
   COUNTERS,
-  LIMITS,
   RATINGS,
   hasAnyAnswer,
   parseFluid,
@@ -80,7 +79,7 @@ function CheckInForm() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
       <ScrollView
-        contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}
+        contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.head}>
@@ -99,7 +98,7 @@ function CheckInForm() {
 
         {section(
           t.checkIn.servings,
-          t.checkIn.servingsNote,
+          null,
           <View style={{ gap: spacing['space-2'] }}>
             {COUNTERS.map(({ field, label }) => (
               <Stepper
@@ -115,7 +114,7 @@ function CheckInForm() {
 
         {section(
           t.checkIn.fluid,
-          t.checkIn.fluidNote,
+          null,
           <TextInput
             value={fluidText}
             onChangeText={setFluidText}
@@ -149,7 +148,7 @@ function CheckInForm() {
 
         {section(
           t.checkIn.howYouFelt,
-          t.checkIn.ratingRange(LIMITS.rating.max),
+          null,
           <View style={{ gap: spacing['space-4'] }}>
             {/* One link for all five, because the workbook states a single
                 1-10 scale and every rating here is read off it. */}
@@ -203,7 +202,15 @@ function CheckInForm() {
         )}
       </ScrollView>
 
-      <View style={{ padding: spacing['space-4'], gap: spacing['space-2'] }}>
+      {/* Room under the button for the date chip in the corner. */}
+      <View
+        style={{
+          paddingHorizontal: spacing['space-4'],
+          paddingTop: spacing['space-4'],
+          paddingBottom: 56,
+          gap: spacing['space-2'],
+        }}
+      >
         {participantId === null && (
           <Text testID="cannot-save" style={[typography['body-s'], { color: colors['ink-muted'] }]}>
             {t.logger.signInToSave}

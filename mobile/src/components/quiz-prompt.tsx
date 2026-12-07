@@ -16,11 +16,14 @@ export function QuizPrompt({
   programme,
   participantId,
   onOpen,
+  showDone = true,
   testID = 'quiz-prompt',
 }: {
   programme: ProgrammeState | null;
   participantId: string | null;
   onOpen: (week: number) => void;
+  /** Whether a quiz already taken shows as a score line. Today leaves it to Learn. */
+  showDone?: boolean;
   testID?: string;
 }) {
   const { colors, radius, spacing, typography } = useTheme();
@@ -32,6 +35,7 @@ export function QuizPrompt({
   if (status === null) return null;
 
   if (status.kind === 'done') {
+    if (!showDone) return null;
     const { score, total } = status.result;
     return (
       <Pressable

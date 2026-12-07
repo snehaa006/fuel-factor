@@ -63,7 +63,7 @@ export default function RecallIndex() {
   if (state.status === 'error') {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-        <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+        <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
           {back}
           <Text
             testID="recall-error"
@@ -174,7 +174,7 @@ export default function RecallIndex() {
                         baseline's nine days hold a urine reading and nothing
                         else, and only food can go through the food database. */}
                     {entry === undefined
-                      ? t.recall.notAnswered
+                      ? t.recall.notYet
                       : entry.hasMeals
                         ? (entry.recallDate ?? t.recall.answered)
                         : t.recall.noMeals}
@@ -190,7 +190,7 @@ export default function RecallIndex() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         {back}
         <Text style={[typography['display-l'], { color: colors.ink, marginTop: spacing['space-2'] }]}>
           {t.recall.title}
@@ -264,6 +264,6 @@ export default function RecallIndex() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
   dayRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });

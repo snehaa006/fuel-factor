@@ -2,11 +2,16 @@ import { render, screen } from '@testing-library/react-native';
 
 import CoachAthleteGaps from '@/app/coach/athlete/[id]';
 import { analyse, type GapDay } from '@/lib/gaps';
+import { fetchSquadGuardianConsents } from '@/lib/guardian-consent';
 import { useAccount } from '@/lib/use-account';
 import { useGaps } from '@/lib/use-gaps';
 import type { Account } from '@/lib/account';
 
 jest.mock('@/lib/use-account');
+jest.mock('@/lib/guardian-consent', () => ({
+  ...jest.requireActual('@/lib/guardian-consent'),
+  fetchSquadGuardianConsents: jest.fn(),
+}));
 jest.mock('@/lib/use-gaps', () => ({
   ...jest.requireActual('@/lib/use-gaps'),
   useGaps: jest.fn(),
@@ -24,6 +29,7 @@ jest.mock('expo-router', () => ({
 
 const mockUseAccount = useAccount as jest.MockedFunction<typeof useAccount>;
 const mockUseGaps = useGaps as jest.MockedFunction<typeof useGaps>;
+const mockConsents = fetchSquadGuardianConsents as jest.MockedFunction<typeof fetchSquadGuardianConsents>;
 
 const signedInAs = (account: Account) =>
   mockUseAccount.mockReturnValue({ status: 'ready', account, reload: jest.fn() });
@@ -41,6 +47,7 @@ const day = (over: Partial<GapDay> = {}): GapDay => ({
 beforeEach(() => {
   jest.clearAllMocks();
   signedInAs({ role: 'coach', email: 'coach@example.test' });
+  mockConsents.mockResolvedValue({});
   mockUseGaps.mockReturnValue({
     status: 'ready',
     analysis: {
@@ -93,5 +100,35 @@ describe('who may open it', () => {
     await render(<CoachAthleteGaps />);
     expect(mockRedirect).toHaveBeenCalledWith('/coach/account');
     expect(mockUseGaps).not.toHaveBeenCalled();
+  });
+});
+
+describe('the parent or guardian, at the foot', () => {
+  it('shows who signed and how to reach them', async () => {
+    mockConsents.mockResolvedValue({
+      'p-arya': {
+        kind: 'given',
+        record: {
+          participantId: 'p-arya',
+          athleteName: 'Arya',
+          guardianName: 'Parent Example',
+          relationship: 'father',
+          guardianContact: '0812 0000 0000',
+          signedAt: '2026-12-04T09:00:00Z',
+          withdrawnAt: null,
+          supersededAt: null,
+        },
+      },
+    });
+    await render(<CoachAthleteGaps />);
+    const line = await screen.findByTestId('coach-gaps-consent');
+    expect(line).toHaveTextContent(/Parent Example/);
+    expect(line).toHaveTextContent(/0812 0000 0000/);
+  });
+
+  it('shows nothing when nobody has signed in the app', async () => {
+    await render(<CoachAthleteGaps />);
+    expect(mockConsents).toHaveBeenCalled();
+    expect(screen.queryByTestId('coach-gaps-consent')).toBeNull();
   });
 });

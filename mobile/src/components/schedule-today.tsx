@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { EventPlan } from '@/components/event-plan';
 import { useStrings } from '@/i18n';
 import { shiftDate } from '@/lib/clock';
 import { stepsOn } from '@/lib/meal-timing';
-import { displayTime } from '@/lib/session';
+import { displayTime, nowMinutes } from '@/lib/session';
 import { useSchedule } from '@/lib/use-schedule';
 import { useTheme } from '@/theme';
 
@@ -15,6 +16,10 @@ import { useTheme } from '@/theme';
  * times. Nothing at all on a day with neither, and nothing if the calendar
  * cannot be read: Today never waits on it.
  *
+ * Folded to the next step on the clock, with the whole plan a tap away: the
+ * words are the programme's and all of them are still here, but Today only
+ * needs the one that comes next.
+ *
  * Opening Today is also what keeps the phone's meal reminders current.
  */
 export function ScheduleToday({ today, testID = 'schedule-today' }: { today: string; testID?: string }) {
@@ -23,10 +28,16 @@ export function ScheduleToday({ today, testID = 'schedule-today' }: { today: str
   const t = useStrings();
   const s = t.schedule;
   const schedule = useSchedule(today, { remind: true });
+  const [open, setOpen] = useState(false);
 
   if (schedule.status !== 'ready') return null;
   const steps = stepsOn(today, schedule.events, schedule.templates);
   if (steps.length === 0) return null;
+
+  // The first step whose time has not passed yet. None left, and the folded
+  // card is just the day's headline and the way to the rest.
+  const now = nowMinutes();
+  const next = steps.find((s) => s.from !== null && (s.until ?? s.from) >= now);
 
   const tomorrow = shiftDate(today, 1);
   const headlines = schedule.events
@@ -61,10 +72,27 @@ export function ScheduleToday({ today, testID = 'schedule-today' }: { today: str
           )}
         </View>
       ))}
-      <EventPlan steps={steps} compact testID={`${testID}-plan`} />
-      <Pressable onPress={() => router.push('/schedule')} accessibilityRole="link" testID={`${testID}-open`}>
-        <Text style={[typography['body-m'], { color: colors['kecap-deep'] }]}>{s.seeSchedule}</Text>
-      </Pressable>
+      {open ? (
+        <EventPlan steps={steps} compact testID={`${testID}-plan`} />
+      ) : (
+        next !== undefined && <EventPlan steps={[next]} compact testID={`${testID}-next`} />
+      )}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing['space-3'] }}>
+        <Pressable
+          onPress={() => setOpen((o) => !o)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          testID={`${testID}-toggle`}
+          hitSlop={8}
+        >
+          <Text style={[typography['body-s'], { color: colors['kecap-deep'] }]}>
+            {open ? s.hidePlan : s.showPlan}
+          </Text>
+        </Pressable>
+        <Pressable onPress={() => router.push('/schedule')} accessibilityRole="link" testID={`${testID}-open`} hitSlop={8}>
+          <Text style={[typography['body-s'], { color: colors['kecap-deep'] }]}>{s.seeSchedule}</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }

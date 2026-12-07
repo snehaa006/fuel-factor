@@ -2,10 +2,8 @@ import { useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MascotBanner } from '@/components/mascot-banner';
 import { MetricCompare } from '@/components/metric-compare';
 import { PushButton } from '@/components/push-button';
-import { progressCue } from '@/lib/mascot-copy';
 import { useProgress } from '@/lib/use-progress';
 import { useStrings } from '@/i18n';
 import { useTheme } from '@/theme';
@@ -57,7 +55,7 @@ export default function ProgressScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         <Pressable
           onPress={() => router.back()}
           accessibilityRole="button"
@@ -70,15 +68,9 @@ export default function ProgressScreen() {
         <Text style={[typography['display-l'], { color: colors.ink, marginTop: spacing['space-2'] }]}>
           {t.progress.title}
         </Text>
-        <View testID="progress-intro" style={{ marginTop: spacing['space-4'] }}>
-          <MascotBanner
-            pose={progressCue(t).pose}
-            message={progressCue(t).message}
-            eyebrow={progressCue(t).eyebrow}
-            motion={progressCue(t).motion}
-            testID="progress-mascot"
-          />
-        </View>
+        <Text testID="progress-intro" style={[typography['body-m'], { color: colors['ink-muted'] }]}>
+          {t.mascot.progressLine}
+        </Text>
 
         <View style={{ marginTop: spacing['space-6'], gap: spacing['space-3'] }}>
           {progress.metrics.map((metric) => (
@@ -138,5 +130,5 @@ export default function ProgressScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
 });

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import Team, { ordinal } from '@/app/team';
 import { DEMO_BADGES } from '@/lib/__fixtures__/today';
@@ -252,6 +252,9 @@ describe('the rocket race', () => {
   it('says how to add fuel, and that food is never counted', async () => {
     mockUseTeam.mockReturnValue({ status: 'ready', view: view({}, { fuel: race() }) });
     await render(<Team />);
+    expect(screen.getByTestId('rocket-basis')).toHaveTextContent(/never what you eat/);
+    expect(screen.queryByTestId('rocket-how')).toBeNull();
+    await fireEvent.press(screen.getByTestId('rocket-how-toggle'));
     expect(screen.getByTestId('rocket-how')).toHaveTextContent(/Sunday check-in/);
     expect(screen.getByTestId('rocket-how')).toHaveTextContent(/challenge/);
     expect(screen.getByTestId('rocket-how')).toHaveTextContent(/reflection/);

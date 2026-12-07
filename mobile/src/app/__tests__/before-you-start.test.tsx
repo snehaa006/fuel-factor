@@ -74,7 +74,7 @@ beforeEach(() => {
 describe('what there is to do before day one', () => {
   it('says when the programme starts', async () => {
     await render(<BeforeYouStart />);
-    expect(screen.getByTestId('before-countdown')).toHaveTextContent(/starts in 9 days/);
+    expect(screen.getByTestId('before-countdown')).toHaveTextContent(/starts Tue 1 Dec\. 9 days to go/);
   });
 
   it('offers the three baseline days and no others', async () => {
@@ -90,9 +90,9 @@ describe('what there is to do before day one', () => {
   it('counts what is already in', async () => {
     recall([1, 2]);
     await render(<BeforeYouStart />);
-    expect(screen.getByTestId('before-count')).toHaveTextContent(/2 of 3 days in/);
+    expect(screen.getByTestId('before-count')).toHaveTextContent('2 of 3 days');
     expect(screen.getByTestId('before-day-1-state')).toHaveTextContent('Sat 28 Nov');
-    expect(screen.getByTestId('before-day-3-state')).toHaveTextContent(/Not answered/);
+    expect(screen.getByTestId('before-day-3-state')).toHaveTextContent('Not yet');
   });
 
   it('leads with all three in one sitting, since they are days already lived', async () => {

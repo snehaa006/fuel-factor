@@ -85,6 +85,7 @@ export default function Join() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showMore, setShowMore] = useState(false);
   const account = useAccount();
 
   // A session has to exist before the code can be resolved: `team_by_code` is
@@ -192,7 +193,7 @@ export default function Join() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-6'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-6'], paddingTop: spacing['space-6'] }, styles.content]}>
         <LanguageSwitch compact testID="join-language" />
         <View style={{ gap: spacing['space-6'] }}>
           {heading(t.join.heading)}
@@ -205,9 +206,6 @@ export default function Join() {
               {t.join.invitedTo(teamName)}
             </Text>
           )}
-          <Text style={[typography['body-m'], { color: colors['ink-muted'] }]}>
-            {t.join.onlyName}
-          </Text>
 
           <View style={{ gap: spacing['space-2'] }}>
             {label(t.join.name)}
@@ -269,6 +267,21 @@ export default function Join() {
             </View>
           </View>
 
+          {/* Only the name is needed. The rest is there for whoever has it to
+              hand, one tap away rather than a long form up front. */}
+          <Pressable
+            onPress={() => setShowMore((open) => !open)}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showMore }}
+            testID="join-more"
+            hitSlop={8}
+          >
+            <Text style={[typography['body-m'], { color: colors['air-deep'] }]}>
+              {showMore ? t.join.less : `+ ${t.join.more}`}
+            </Text>
+          </Pressable>
+
+          {showMore && (
           <View style={{ gap: spacing['space-3'] }}>
             {label(t.join.measurements)}
             {MEASUREMENTS.map((m) => {
@@ -298,6 +311,9 @@ export default function Join() {
             })}
           </View>
 
+          )}
+
+          {showMore && (
           <View style={{ gap: spacing['space-2'] }}>
             {label(t.join.parentContact)}
             <TextInput
@@ -311,7 +327,9 @@ export default function Join() {
               style={inputStyle}
             />
           </View>
+          )}
 
+          {showMore && (
           <View style={{ gap: spacing['space-2'] }}>
             {label(t.join.anythingElse)}
             <TextInput
@@ -325,6 +343,7 @@ export default function Join() {
               style={[...inputStyle, styles.multiline]}
             />
           </View>
+          )}
 
           <PushButton
             label={busy ? t.join.joining : t.join.join(teamName)}
@@ -356,7 +375,7 @@ export default function Join() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48, gap: 24 },
+  content: { paddingBottom: 64, gap: 24 },
   bands: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   multiline: { minHeight: 88, textAlignVertical: 'top' },
 });

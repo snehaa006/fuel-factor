@@ -1,8 +1,12 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { longDate } from '@/components/calendar';
+
 import { GapReport } from '@/components/gap-report';
+import { fetchSquadGuardianConsents, type ConsentStatus } from '@/lib/guardian-consent';
 import { useAccount } from '@/lib/use-account';
 import { GAP_WINDOW_DAYS, useGaps } from '@/lib/use-gaps';
 import { useStrings } from '@/i18n';
@@ -21,6 +25,9 @@ import { useTheme } from '@/theme';
  * It is the coach-side answer to "what does the app do with the data": a
  * squad's eating against the programme's targets, athlete by athlete, without
  * a dietitian reading each log.
+ *
+ * At the foot, whose parent or guardian consented and how to reach them.
+ * The dashboard card only says when nobody has.
  *
  * Who may open it is the same rule as the dashboard: a coach account. An
  * athlete is handed back to `/`, and a coach asking about somebody outside
@@ -92,7 +99,7 @@ function AthleteGaps({ participantId }: { participantId: string }) {
   if (state.status === 'error' || state.status === 'needs-onboarding') {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-        <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+        <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
           {back}
           <Text
             testID="coach-gaps-error"
@@ -111,7 +118,7 @@ function AthleteGaps({ participantId }: { participantId: string }) {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         {back}
         <View style={{ marginTop: spacing['space-2'] }}>
           <Text style={[typography.label, { color: colors['ink-muted'] }]}>
@@ -126,13 +133,50 @@ function AthleteGaps({ participantId }: { participantId: string }) {
         </View>
 
         <GapReport analysis={analysis} reader="coach" testID="coach-gaps" />
+        <GuardianLine participantId={participantId} />
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/** Who signed the athlete's consent, and how to reach them. Nothing until it loads. */
+function GuardianLine({ participantId }: { participantId: string }) {
+  const { colors, spacing, typography } = useTheme();
+  const t = useStrings();
+  const [consent, setConsent] = useState<ConsentStatus | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    fetchSquadGuardianConsents()
+      .then((all) => {
+        if (live) setConsent(all[participantId] ?? null);
+      })
+      // The contact line is a convenience; the charts above stand without it.
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [participantId]);
+
+  if (consent?.kind !== 'given') return null;
+  const r = consent.record;
+  return (
+    <Text
+      testID="coach-gaps-consent"
+      style={[typography['body-s'], { color: colors['ink-muted'], marginTop: spacing['space-8'] }]}
+    >
+      {t.coach.consentGiven(
+        r.guardianName,
+        t.guardian.relationships[r.relationship],
+        longDate(r.signedAt.slice(0, 10), t),
+        r.guardianContact
+      )}
+    </Text>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
 });

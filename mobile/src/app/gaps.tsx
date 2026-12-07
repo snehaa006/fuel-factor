@@ -5,7 +5,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppSidebar } from '@/components/app-sidebar';
 import { GapReport } from '@/components/gap-report';
-import { MascotBanner } from '@/components/mascot-banner';
 import { PushButton } from '@/components/push-button';
 import { SidebarButton } from '@/components/sidebar';
 import { GAP_WINDOW_DAYS, useGaps } from '@/lib/use-gaps';
@@ -75,7 +74,7 @@ export default function Gaps() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         <View style={styles.header}>
           <SidebarButton onPress={() => setMenuOpen(true)} testID="menu" />
           <View>
@@ -86,21 +85,15 @@ export default function Gaps() {
           </View>
         </View>
 
-        <View style={{ marginTop: spacing['space-4'] }}>
-          {/* The mascot stays on the app's own side of the line: it explains
-              the chart, never what the chart means. The band and what it is
-              are plain text, in the legend and under each chart. */}
-          <MascotBanner
-            pose={anyJudged ? 'think' : 'float'}
-            eyebrow={anyJudged ? t.gaps.whatYourLogShows : t.gaps.nothingToShow}
-            message={
-              anyJudged
-                ? t.gaps.everyBar
-                : t.gaps.logAFewDays
-            }
-            testID="gaps-mascot"
-          />
-        </View>
+        {/* Nothing to chart yet: one line saying it fills in by itself. */}
+        {!anyJudged && (
+          <Text
+            testID="gaps-empty"
+            style={[typography['body-m'], { color: colors['ink-muted'], marginTop: spacing['space-4'] }]}
+          >
+            {t.gaps.logAFewDays}
+          </Text>
+        )}
 
         <GapReport analysis={analysis} reader="athlete" testID="gaps" />
 
@@ -111,13 +104,6 @@ export default function Gaps() {
             fullWidth
             testID="gaps-progress"
             onPress={() => router.push('/progress')}
-          />
-          <PushButton
-            label={t.gaps.backToToday}
-            variant="ghost"
-            fullWidth
-            testID="gaps-today"
-            onPress={() => router.replace('/today')}
           />
         </View>
       </ScrollView>
@@ -135,6 +121,6 @@ export default function Gaps() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

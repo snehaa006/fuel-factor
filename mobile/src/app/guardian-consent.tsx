@@ -51,7 +51,7 @@ export default function GuardianConsentScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-6'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-6'], paddingTop: spacing['space-6'] }, styles.content]}>
         <LanguageSwitch compact testID="guardian-language" />
 
         {state.status === 'error' && (
@@ -105,5 +105,5 @@ export default function GuardianConsentScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48, gap: 24 },
+  content: { paddingBottom: 64, gap: 24 },
 });

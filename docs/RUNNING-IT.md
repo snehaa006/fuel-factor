@@ -279,10 +279,10 @@ the APK.) The message still carries the code in words for anyone in the app.
 **In every build.** There is one app: the Expo Go link, the EAS link and the
 APK all carry it, with nothing to switch on.
 
-A pill at the bottom of every screen sets the date the app treats as today:
-‹ and › step one day, tapping the date opens a month calendar with *Back to the
-real today*. It turns orange-red while a date is simulated and is remembered
-across reloads. Logging, Today, the streak, the programme gate, the
+A small date chip in the bottom corner of every screen sets the date the app
+treats as today: tap it for a month calendar with *Back to the real today*.
+Once a date is simulated it grows into an orange-red pill where ‹ and › step
+one day, and it is remembered across reloads. Logging, Today, the streak, the programme gate, the
 challenges, the leaderboard, the recall rounds and the Week 0 / Week 4
 assessments all follow it; the time of day stays real.
 
@@ -382,8 +382,9 @@ under `tamannas-projects-ab505aa3`). It carries no build step and nothing in
 **Nutritional gap analysis — two views of the same charts.**
 
 - **Athlete: `/gaps`**, in the athlete's menu as *Fuel gaps*.
-- **Coach: `/coach/athlete/<id>`**, from **See fuel gaps** on each athlete's
-  card on the coach dashboard. Added 24 November: the consent screen tells
+- **Coach: `/coach/athlete/<id>`**, by tapping an athlete's card on the
+  coach dashboard. The parent or guardian's consent and contact sit at the
+  foot of this page. Added 24 November: the consent screen tells
   athletes the app "shows you and your coach where your fuel gaps are", and
   until then only the athlete could see the charts.
 
@@ -434,7 +435,7 @@ screen follows, and the date survives a reload.
 1. **Athlete view:** open the web app, sign in as Theo, Jeongho or Jacob,
    set the pill to 24 November, open *Fuel gaps* from the menu.
 2. **Coach view:** sign in as the coach, set the pill to 24 November, then
-   **See fuel gaps** on any athlete's card on the dashboard.
+   tap any athlete's card on the dashboard.
 
 Theo's is the chart with the story: his carbohydrate climbs every week and
 reaches his band on rest days, but stays below it on training days, so the

@@ -108,9 +108,11 @@ describe('no consent checkbox on the Join screen', () => {
 });
 
 describe('the questionnaire', () => {
-  it('asks the PARTICIPANTS sheet’s questions', async () => {
+  it('asks the PARTICIPANTS sheet’s questions, the optional ones a tap away', async () => {
     await render(<Join />);
     await reachQuestionnaire();
+    expect(screen.queryByTestId('join-height_cm')).toBeNull();
+    await fireEvent.press(screen.getByTestId('join-more'));
     for (const field of [
       'join-name',
       'join-sport',
@@ -150,7 +152,9 @@ describe('the questionnaire', () => {
     // blank, and the research team measures these properly.
     await render(<Join />);
     await reachQuestionnaire();
-    expect(screen.getByText(/MEASUREMENTS — ALL OPTIONAL/)).toBeTruthy();
+    expect(screen.getByTestId('join-more')).toHaveTextContent(/optional/i);
+    await fireEvent.press(screen.getByTestId('join-more'));
+    expect(screen.getByText('MEASUREMENTS')).toBeTruthy();
   });
 
   it('sends what was filled and leaves the rest null', async () => {
@@ -159,6 +163,7 @@ describe('the questionnaire', () => {
 
     fireEvent.changeText(screen.getByTestId('join-name'), 'Budi');
     await waitFor(() => expect(screen.getByTestId('join-name').props.value).toBe('Budi'));
+    await fireEvent.press(screen.getByTestId('join-more'));
     fireEvent.changeText(screen.getByTestId('join-height_cm'), '171');
     await waitFor(() => expect(screen.getByTestId('join-height_cm').props.value).toBe('171'));
 
@@ -200,6 +205,7 @@ describe('the questionnaire', () => {
 
     fireEvent.changeText(screen.getByTestId('join-name'), 'Budi');
     await waitFor(() => expect(screen.getByTestId('join-name').props.value).toBe('Budi'));
+    await fireEvent.press(screen.getByTestId('join-more'));
     fireEvent.changeText(screen.getByTestId('join-height_cm'), '1710');
     await waitFor(() => expect(screen.getByTestId('join-height_cm').props.value).toBe('1710'));
 
@@ -252,9 +258,7 @@ describe('consent carried from the gate', () => {
   it('says which squad before asking anything', async () => {
     await render(<Join />);
     await waitFor(() =>
-      expect(screen.getByTestId('join-team-name')).toHaveTextContent(
-        'You have been invited to Jakarta U16.'
-      )
+      expect(screen.getByTestId('join-team-name')).toHaveTextContent('You’re joining Jakarta U16.')
     );
   });
 

@@ -68,7 +68,7 @@ export default function CoachAccount() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         <View style={styles.top}>
           <Pressable onPress={() => router.back()} accessibilityRole="button" testID="account-back">
             <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.common.back}</Text>
@@ -76,16 +76,13 @@ export default function CoachAccount() {
           <LanguageSwitch compact testID="account-language" />
         </View>
 
-        <Text style={[typography['display-l'], { color: colors.ink, marginTop: spacing['space-2'] }]}>
-          {mode === 'sign-in' ? t.coachAccount.signInTitle : t.coachAccount.signUpTitle}
-        </Text>
         <Text
           style={[
-            typography['body-m'],
-            { color: colors['ink-muted'], marginBottom: spacing['space-6'] },
+            typography['display-l'],
+            { color: colors.ink, marginTop: spacing['space-2'], marginBottom: spacing['space-6'] },
           ]}
         >
-          {t.coachAccount.lead}
+          {mode === 'sign-in' ? t.coachAccount.signInTitle : t.coachAccount.signUpTitle}
         </Text>
 
         <CredentialFields
@@ -153,6 +150,6 @@ export default function CoachAccount() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import Gaps from '@/app/gaps';
 import { analyse, type GapDay } from '@/lib/gaps';
@@ -74,13 +74,14 @@ describe('the gap analysis screen', () => {
     expect(screen.queryByTestId('gaps-no-weight')).toBeNull();
   });
 
-  it('keeps the mascot off nutrition', async () => {
-    // The mascot speaks about the app. The bands and what they mean are plain
-    // text, so nothing a cartoon says can be read as a dietitian's advice.
+  it('keeps the mascot off this screen, and the chart key a tap away', async () => {
+    // The bands and what they mean are plain text, so nothing a cartoon says
+    // can be read as a dietitian's advice.
     await render(<Gaps />);
-    expect(screen.getByTestId('gaps-mascot')).toHaveTextContent(
-      /Every bar is one day you logged\./
-    );
+    expect(screen.queryByTestId('gaps-mascot')).toBeNull();
+    expect(screen.queryByTestId('gaps-key')).toBeNull();
+    await fireEvent.press(screen.getByTestId('gaps-key-toggle'));
+    expect(screen.getByTestId('gaps-key')).toHaveTextContent(/READING THE CHARTS/);
   });
 
   it('reports a load failure instead of an empty screen', async () => {

@@ -162,12 +162,16 @@ export function RecallFields({
       {section(
         t.recallFields.whatYouAte,
         <>
-          {RECALL_MEALS.map((meal) => (
+          {RECALL_MEALS.map((meal, i) => (
             <View key={meal.field} style={{ gap: spacing['space-2'] }}>
               {label(t.recallFields.meals[meal.field]?.label ?? meal.label)}
-              <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>
-                {t.recallFields.meals[meal.field]?.hint ?? meal.hint}
-              </Text>
+              {/* Lunch and dinner ask the same thing as breakfast, so the
+                  hint shows once, under the first meal. */}
+              {i === 0 && (
+                <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>
+                  {t.recallFields.meals[meal.field]?.hint ?? meal.hint}
+                </Text>
+              )}
               <TextInput
                 value={draft.entry[meal.field] ?? ''}
                 onChangeText={(text) => set(meal.field, parseText(text))}

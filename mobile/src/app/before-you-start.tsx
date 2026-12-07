@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppSidebar } from '@/components/app-sidebar';
 import { shortDate } from '@/components/calendar';
-import { MascotBanner } from '@/components/mascot-banner';
+import { Mascot } from '@/components/mascot';
 import { PushButton } from '@/components/push-button';
 import { SidebarButton } from '@/components/sidebar';
 import { isProgrammeOpen, waitingLine } from '@/lib/programme';
@@ -92,7 +92,7 @@ export default function BeforeYouStart() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         <View style={styles.header}>
           <SidebarButton onPress={() => setMenuOpen(true)} testID="menu" />
           <View>
@@ -103,48 +103,43 @@ export default function BeforeYouStart() {
           </View>
         </View>
 
-        {/* The countdown, stated plainly and without a number ticking on it.
-            A day is the unit the programme runs in. */}
+        {/* One card: the first job, and when the rest opens. The countdown
+            is stated plainly, without a number ticking on it -- a day is the
+            unit the programme runs in. */}
         <View
-          testID="before-countdown"
-          style={{
-            backgroundColor: colors['langit-tint'],
-            borderColor: colors.hairline,
-            borderWidth: 1,
-            borderRadius: radius['radius-lg'],
-            padding: spacing['space-4'],
-            marginTop: spacing['space-6'],
-            gap: spacing['space-1'],
-          }}
+          testID="before-mascot"
+          style={[
+            styles.hero,
+            {
+              backgroundColor: colors['surface-raised'],
+              borderRadius: 20,
+              padding: spacing['space-4'],
+              marginTop: spacing['space-6'],
+            },
+          ]}
         >
-          <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.beforeYouStart.title}</Text>
-          <Text style={[typography['heading-l'], { color: colors.ink }]}>
-            {waitingLine(programme.programme, t)}
-          </Text>
-        </View>
-
-        <View style={{ marginTop: spacing['space-6'] }}>
-          <MascotBanner
-            pose={allIn ? 'best' : 'think'}
-            eyebrow={allIn ? t.beforeYouStart.allIn : t.beforeYouStart.firstJob}
-            message={
-              allIn
-                ? t.beforeYouStart.baselineDone
-                : t.beforeYouStart.writeDown
-            }
-            testID="before-mascot"
-          />
+          <Mascot pose={allIn ? 'best' : 'think'} size={84} motion={allIn ? 'celebrate' : 'idle'} />
+          <View style={{ flex: 1, gap: spacing['space-1'] }}>
+            <Text style={[typography['heading-m'], { color: colors.ink }]}>
+              {allIn ? t.beforeYouStart.baselineDone : t.beforeYouStart.writeDown}
+            </Text>
+            <Text testID="before-countdown" style={[typography['body-s'], { color: colors['ink-muted'] }]}>
+              {waitingLine(programme.programme, t)}
+            </Text>
+          </View>
         </View>
 
         <View style={{ marginTop: spacing['space-8'], gap: spacing['space-3'] }}>
-          <Text style={[typography['heading-l'], { color: colors.ink }]}>
-            {t.beforeYouStart.yourThreeDays}
-          </Text>
+          <View style={styles.sectionHead}>
+            <Text style={[typography['heading-l'], { color: colors.ink, flexShrink: 1 }]}>
+              {t.beforeYouStart.yourThreeDays}
+            </Text>
+            <Text testID="before-count" style={[typography['body-m'], { color: colors['ink-muted'] }]}>
+              {t.recall.daysOf(done, BASELINE_DAYS.length)}
+            </Text>
+          </View>
           <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>
             {t.recall.dayChoice}
-          </Text>
-          <Text testID="before-count" style={[typography['body-m'], { color: colors['ink-muted'] }]}>
-            {t.recall.daysIn(done, BASELINE_DAYS.length)}
           </Text>
 
           <View style={{ gap: spacing['space-2'] }}>
@@ -190,7 +185,7 @@ export default function BeforeYouStart() {
                     {/* A row with no meal text is honest about it: only food
                         can go through the food database. */}
                     {entry === undefined
-                      ? t.recall.notAnswered
+                      ? t.recall.notYet
                       : entry.hasMeals
                         ? entry.recallDate === null
                           ? t.recall.answered
@@ -253,7 +248,9 @@ export default function BeforeYouStart() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   dayRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
 });

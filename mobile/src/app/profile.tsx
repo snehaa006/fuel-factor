@@ -3,13 +3,12 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { longDate } from '@/components/calendar';
+import { shortDate } from '@/components/calendar';
 import { GuardianConsentPanel } from '@/components/guardian-consent-panel';
 import { PreferenceSwitches } from '@/components/preference-switches';
 import { PushButton } from '@/components/push-button';
 import { TeamCodeCard } from '@/components/team-code-card';
 import { measurementsOf, type AthleteProfile, type CoachProfile } from '@/lib/profile';
-import { PROGRAMME_WEEKS } from '@/lib/recall-window';
 import { useProfile } from '@/lib/use-profile';
 import { useStrings } from '@/i18n';
 import { useTheme } from '@/theme';
@@ -59,7 +58,7 @@ export default function Profile() {
   if (state.status === 'error') {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-        <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+        <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
           {back}
           <Text
             testID="profile-error"
@@ -79,7 +78,7 @@ export default function Profile() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         {back}
         {profile.kind === 'athlete' ? (
           <Athlete profile={profile} />
@@ -215,13 +214,8 @@ function Athlete({ profile }: { profile: AthleteProfile }) {
             p.programmeStarts,
             profile.programmeStartsOn === null
               ? p.coachNotSet
-              : longDate(profile.programmeStartsOn, t),
+              : shortDate(profile.programmeStartsOn, t),
             'profile-programme'
-          )}
-          {profile.programmeStartsOn !== null && (
-            <Text style={[typography['body-s'], { color: colors['ink-faint'] }]}>
-              {p.followUpOpens(PROGRAMME_WEEKS)}
-            </Text>
           )}
         </>,
         'profile-programme-card'
@@ -253,14 +247,9 @@ function Athlete({ profile }: { profile: AthleteProfile }) {
             p.acceptedInApp,
             profile.consentAckAt === null
               ? t.common.notRecorded
-              : longDate(profile.consentAckAt.slice(0, 10), t),
+              : shortDate(profile.consentAckAt.slice(0, 10), t),
             'profile-consent-ack'
           )}
-          <Text style={[typography['body-s'], { color: colors['ink-muted'] }]}>
-            {/* The two are deliberately separate records and the screen says
-                so, because one is a paper form and one is a checkbox. */}
-            {p.consentNote}
-          </Text>
         </>,
         'profile-consent'
       )}
@@ -326,6 +315,6 @@ function Coach({ profile, onOpenTeam }: { profile: CoachProfile; onOpenTeam: () 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 },
 });

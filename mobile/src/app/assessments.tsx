@@ -48,7 +48,7 @@ export default function AssessmentsScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}
+        contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}
       >
         <Pressable onPress={() => router.back()} accessibilityRole="button" testID="assessments-back">
           <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.common.back}</Text>
@@ -90,5 +90,5 @@ export default function AssessmentsScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
 });

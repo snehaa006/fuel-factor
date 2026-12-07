@@ -205,7 +205,7 @@ describe('the lesson, one card at a time', () => {
     expect(screen.getByTestId('lesson-position')).toHaveTextContent(`1 of ${DEMO_LESSON_CARDS.length}`);
     expect(screen.getByTestId('card-intro')).toBeTruthy();
     expect(screen.queryByTestId('card-stats')).toBeNull();
-    expect(screen.getByTestId('lesson-previous').props.accessibilityState.disabled).toBe(true);
+    expect(screen.queryByTestId('lesson-previous')).toBeNull();
   });
 
   it('steps forward and back through the deck’s order', async () => {
@@ -260,7 +260,7 @@ describe('the Sunday check-in', () => {
 
   it('says when the week’s question is a draft nobody has approved', async () => {
     await render(<WeekCheckIn />);
-    expect(screen.getByTestId('checkin-draft')).toHaveTextContent(/awaiting the dietitian’s review/);
+    expect(screen.getByTestId('checkin-draft')).toHaveTextContent(/waiting for the dietitian’s review/);
   });
 
   it('will not send until all five are answered', async () => {
@@ -315,7 +315,7 @@ describe('the Sunday check-in', () => {
   it('starts from the week’s daily logs and says so', async () => {
     mockLogs = { energy: 7, urine: 5, fluidMl: 1800, breakfastDays: 6, daysLogged: 7 };
     await render(<WeekCheckIn />);
-    expect(screen.getByTestId('checkin-prefilled')).toHaveTextContent(/daily logs \(7 days\)/);
+    expect(screen.getByTestId('checkin-prefilled')).toHaveTextContent(/From your logs \(7 days\)/);
     expect(screen.getByTestId('checkin-water').props.value).toBe('1800');
     expect(screen.getByText('Your log has breakfast on 6 of 7 days.')).toBeTruthy();
   });

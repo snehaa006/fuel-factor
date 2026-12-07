@@ -31,14 +31,14 @@ describe('the team code card', () => {
     await render(<TeamCodeCard code="K7XRMP" teamName="Jakarta U16" copiedForMs={60} />);
     fireEvent.press(screen.getByTestId('team-code-card-copy'));
     await waitFor(() =>
-      expect(screen.getByTestId('team-code-card-copy')).toHaveTextContent('Copied ✓')
+      expect(screen.getByTestId('team-code-card-copy')).toHaveTextContent('Copied')
     );
     await waitFor(() =>
       expect(screen.getByTestId('team-code-card-copy')).toHaveTextContent('Copy code')
     );
   });
 
-  it('keeps "Copied ✓" up long enough to be read', () => {
+  it('keeps "Copied" up long enough to be read', () => {
     expect(COPIED_FOR_MS).toBeGreaterThanOrEqual(2000);
   });
 

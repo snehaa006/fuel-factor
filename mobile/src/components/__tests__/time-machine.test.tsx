@@ -10,10 +10,17 @@ afterEach(async () => {
 });
 
 describe('the time machine pill', () => {
-  it('shows the real date until a date is chosen', async () => {
+  it('is a small date chip, with no arrows, until a date is chosen', async () => {
     await render(<TimeMachine />);
-    expect(screen.getByText('REAL DATE')).toBeTruthy();
     expect(screen.getByTestId('time-machine-date')).toHaveTextContent(shortDate(todayIso(new Date())));
+    expect(screen.queryByTestId('time-machine-back')).toBeNull();
+    expect(screen.queryByTestId('time-machine-forward')).toBeNull();
+  });
+
+  it('opens the calendar from the chip', async () => {
+    await render(<TimeMachine />);
+    await fireEvent.press(screen.getByTestId('time-machine'));
+    expect(screen.getByTestId('time-machine-month')).toBeTruthy();
   });
 
   it('steps a day at a time, which is how a month gets logged in one sitting', async () => {

@@ -65,7 +65,7 @@ describe('ChallengePhoto', () => {
   it('says the photo is optional', async () => {
     const { ui } = setup();
     await render(ui);
-    expect(screen.getByText('PHOTO — OPTIONAL')).toBeTruthy();
+    expect(screen.getByText('PHOTO (OPTIONAL)')).toBeTruthy();
   });
 
   it('tells the athlete who can see it', async () => {

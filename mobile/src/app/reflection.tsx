@@ -56,7 +56,7 @@ export default function ReflectionScreen() {
   const frame = (children: React.ReactNode) => (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
       <ScrollView
-        contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}
+        contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}
         keyboardShouldPersistTaps="handled"
       >
         <Pressable onPress={() => router.back()} accessibilityRole="button" testID="reflection-back">
@@ -259,7 +259,7 @@ export default function ReflectionScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   multiline: { minHeight: 88, textAlignVertical: 'top' },
 });

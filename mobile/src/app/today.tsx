@@ -1,10 +1,10 @@
 import { Redirect, useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppSidebar } from '@/components/app-sidebar';
-import { longDate } from '@/components/calendar';
+import { shortDate } from '@/components/calendar';
 import { MealChallengeCard } from '@/components/meal-challenge-card';
 import { DayTypeSwitch } from '@/components/day-type-switch';
 import { FactButton } from '@/components/did-you-know';
@@ -30,7 +30,7 @@ import { topNudges } from '@/lib/advice';
 import { dayCue, finishedCue } from '@/lib/mascot-copy';
 import { shiftDate } from '@/lib/clock';
 import { programmeOver } from '@/lib/programme';
-import { hasSession, nowMinutes } from '@/lib/session';
+import { displayTime, hasSession, nowMinutes } from '@/lib/session';
 import { bestStreak, loggedToday, recentDays, streakLength } from '@/lib/streak';
 import { hasSessionDay, PROTEIN_WEEK } from '@/lib/targets';
 import { useMealChallenge } from '@/lib/use-meal-challenge';
@@ -153,6 +153,7 @@ export function TodayView({
   const { colors, spacing, typography } = useTheme();
   const t = useStrings();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sessionOpen, setSessionOpen] = useState(false);
   const { summary } = data;
 
   // Day 29 onwards: the four weeks are over, and so is the daily logging. No
@@ -166,7 +167,7 @@ export function TodayView({
     const endedOn = shiftDate(programme.startsOn, programme.of - 1);
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-        <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+        <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
           <View style={styles.title}>
             <SidebarButton onPress={() => setMenuOpen(true)} testID="menu" />
             <View>
@@ -180,16 +181,11 @@ export function TodayView({
               pose={finished.pose}
               message={finished.message}
               eyebrow={finished.eyebrow}
+              detail={t.today.endedOn(shortDate(endedOn, t))}
               motion={finished.motion}
               testID="day-mascot"
             />
           </View>
-          <Text
-            testID="programme-ended"
-            style={[typography['body-m'], { color: colors['ink-muted'], marginTop: spacing['space-3'] }]}
-          >
-            {t.today.endedOn(longDate(endedOn, t))}
-          </Text>
 
           <Text style={[typography.label, { color: colors['ink-muted'], marginTop: spacing['space-8'] }]}>
             {t.today.whatsLeft}
@@ -229,6 +225,7 @@ export function TodayView({
               programme={programme}
               participantId={data.participantId}
               onOpen={(n) => router.push(`/learn/quiz/${n}`)}
+              showDone={false}
             />
           </View>
           <View style={{ marginTop: spacing['space-3'] }}>
@@ -272,7 +269,7 @@ export function TodayView({
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         {/* Name on the left; the fun fact's bulb and the streak on the right. */}
         <View style={styles.header}>
           <View style={[styles.title, { flex: 1 }]}>
@@ -306,12 +303,7 @@ export function TodayView({
         >
           <View style={styles.heroTop}>
             <Mascot pose={cue.pose} size={92} motion={cue.motion} testID="day-mascot" />
-            <View style={{ flex: 1, gap: 2 }}>
-              {cue.eyebrow !== undefined && (
-                <Text style={[typography.label, { color: colors['pisang-deep'] }]}>{cue.eyebrow}</Text>
-              )}
-              <Text style={[typography['body-l'], { color: colors.ink }]}>{cue.message}</Text>
-            </View>
+            <Text style={[typography['body-l'], { color: colors.ink, flex: 1 }]}>{cue.message}</Text>
           </View>
           <StreakStrip days={week} testID="streak-strip" />
           <View style={styles.heroFoot}>
@@ -338,6 +330,7 @@ export function TodayView({
             programme={programme}
             participantId={data.participantId}
             onOpen={(n) => router.push(`/learn/quiz/${n}`)}
+            showDone={false}
           />
           {recall.status === 'ready' && recall.window.status === 'due' && (
             <RecallPrompt
@@ -368,30 +361,61 @@ export function TodayView({
             The second half matters: switching to Rest must not strand a
             session on the row with no way left to clear it. */}
         {(hasSessionDay(summary.dayType) || hasSession(summary.session)) && (
-          <View style={{ marginTop: spacing['space-3'] }}>
-            <SessionTimes value={summary.session} onChange={onChangeSession} now={now} testID="session" />
+          <View style={{ marginTop: spacing['space-3'], gap: spacing['space-3'] }}>
+            {/* One line until it is wanted: the times, or a way to add them. */}
+            <Pressable
+              onPress={() => setSessionOpen((open) => !open)}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: sessionOpen }}
+              testID="session-toggle"
+              hitSlop={8}
+            >
+              <Text style={[typography['body-m'], { color: colors['air-deep'] }]}>
+                {hasSession(summary.session)
+                  ? t.session.summary(
+                      displayTime(summary.session.startsAt),
+                      summary.session.endsAt === null ? null : displayTime(summary.session.endsAt)
+                    )
+                  : sessionOpen
+                    ? t.session.done
+                    : `+ ${t.session.add}`}
+              </Text>
+            </Pressable>
+            {sessionOpen && (
+              <SessionTimes value={summary.session} onChange={onChangeSession} now={now} testID="session" />
+            )}
           </View>
         )}
 
-        <View style={{ marginTop: spacing['space-6'], alignItems: 'center' }}>
+        {/* The day's numbers, in one card: the ring, and from week 2 the
+            protein bar under it. */}
+        <View
+          testID="fuel-card"
+          style={{
+            backgroundColor: colors['surface-raised'],
+            borderRadius: 20,
+            padding: spacing['space-4'],
+            marginTop: spacing['space-4'],
+            gap: spacing['space-4'],
+            alignItems: 'center',
+          }}
+        >
           <FuelRing
             eaten={summary.carbsEaten}
             band={summary.band}
             itemsWithoutFigures={summary.itemsWithoutFigures}
             testID="fuel-ring"
           />
-        </View>
-
-        {programmeWeek >= PROTEIN_WEEK && (
-          <View style={{ marginTop: spacing['space-4'] }}>
+          {programmeWeek >= PROTEIN_WEEK && (
             <ProteinBar
               eaten={summary.proteinEaten}
               band={summary.proteinBand}
               itemsWithoutFigures={summary.itemsWithoutProtein}
+              bare
               testID="protein-bar"
             />
-          </View>
-        )}
+          )}
+        </View>
 
         {/* The day's one job, straight after the numbers it moves. */}
         <View style={{ marginTop: spacing['space-6'], gap: spacing['space-3'] }}>
@@ -479,7 +503,7 @@ export function TodayView({
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   title: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },

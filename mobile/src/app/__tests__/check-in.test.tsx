@@ -114,7 +114,8 @@ describe('the form', () => {
   it('starts with everything unanswered rather than at zero', async () => {
     await render(<CheckInScreen />);
     expect(screen.getByTestId('counter-fruit_servings-value')).toHaveTextContent('–');
-    expect(screen.getByTestId('rating-mood-value')).toHaveTextContent(/not answered/);
+    expect(screen.getByTestId('rating-mood-value')).toHaveTextContent('');
+    expect(screen.queryByText(/not answered/i)).toBeNull();
   });
 
   it('puts no target beside a counter', async () => {

@@ -112,7 +112,7 @@ export default function Quiz() {
 
   const frame = (children: React.ReactNode) => (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" testID="quiz-back">
           <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.common.back}</Text>
         </Pressable>
@@ -383,7 +383,7 @@ export default function Quiz() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
   cardBody: { padding: 20, gap: 16 },
   eyebrow: { borderBottomWidth: 1.5, paddingBottom: 3 },
   option: {

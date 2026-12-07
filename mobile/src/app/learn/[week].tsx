@@ -56,6 +56,7 @@ export default function Week() {
   const today = todayIso();
   const [step, setStep] = useState(0);
   const [showAll, setShowAll] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
 
   // Derived, not stored: a route param that is not a number is known at
   // render, and setting state for it inside an effect only costs a second
@@ -97,7 +98,7 @@ export default function Week() {
   if (!canRead(access)) {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-        <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+        <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
           <Pressable onPress={() => router.back()} accessibilityRole="button" testID="week-back">
             <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.learn.learnCaps}</Text>
           </Pressable>
@@ -127,7 +128,7 @@ export default function Week() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         <Pressable
           onPress={() => router.back()}
           accessibilityRole="button"
@@ -188,16 +189,18 @@ export default function Week() {
               )}
 
               <View style={styles.stepRow}>
-                <View style={{ flex: 1 }}>
-                  <PushButton
-                    label={t.weekly.previous}
-                    variant="ghost"
-                    fullWidth
-                    disabled={at === 0}
-                    testID="lesson-previous"
-                    onPress={() => setStep(at - 1)}
-                  />
-                </View>
+                {/* No Back on the first card: there is nothing behind it. */}
+                {at > 0 && (
+                  <View style={{ flex: 1 }}>
+                    <PushButton
+                      label={t.weekly.previous}
+                      variant="ghost"
+                      fullWidth
+                      testID="lesson-previous"
+                      onPress={() => setStep(at - 1)}
+                    />
+                  </View>
+                )}
                 <View style={{ flex: 1 }}>
                   {last ? (
                     <PushButton
@@ -261,16 +264,30 @@ export default function Week() {
             )}
 
             {/* The photo is optional and comes after the tick, because the
-                challenge is adding a carbohydrate and not proving it. */}
-            <ChallengePhoto
-              url={state.photoUrl}
-              uploading={state.uploading}
-              error={state.photoError}
-              onPick={state.attachPhoto}
-              onClear={state.clearPhoto}
-              onPickError={state.reportPhotoError}
-              testID="challenge-photo"
-            />
+                challenge is adding a carbohydrate and not proving it. Folded
+                to one line until it is wanted, or once there is a photo. */}
+            {photoOpen || state.photoUrl !== null || state.uploading ? (
+              <ChallengePhoto
+                url={state.photoUrl}
+                uploading={state.uploading}
+                error={state.photoError}
+                onPick={state.attachPhoto}
+                onClear={state.clearPhoto}
+                onPickError={state.reportPhotoError}
+                testID="challenge-photo"
+              />
+            ) : (
+              <Pressable
+                onPress={() => setPhotoOpen(true)}
+                accessibilityRole="button"
+                testID="challenge-photo-open"
+                style={{ paddingVertical: spacing['space-2'] }}
+              >
+                <Text style={[typography['body-s'], { color: colors['air-deep'], textAlign: 'center' }]}>
+                  {t.photo.add}
+                </Text>
+              </Pressable>
+            )}
           </View>
         )}
 
@@ -291,7 +308,7 @@ export default function Week() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
   track: { height: 6, borderRadius: 3, overflow: 'hidden', width: '100%' },
   fill: { height: 6, borderRadius: 3 },
   stepRow: { flexDirection: 'row', gap: 12 },

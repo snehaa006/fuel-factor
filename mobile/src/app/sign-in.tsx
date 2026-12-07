@@ -88,7 +88,7 @@ export default function SignIn() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-6'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-6'], paddingTop: spacing['space-6'] }, styles.content]}>
         {/* The language is chosen here, before anything else is read: Theo's
             ask was a switch "when you're logging in or signing up". It is
             remembered on the phone, so it holds for every screen after. */}
@@ -101,9 +101,9 @@ export default function SignIn() {
         <Text style={[typography['display-l'], { color: colors.ink }]}>
           {mode === 'sign-in' ? t.signIn.welcomeBack : t.signIn.makeAccount}
         </Text>
-        <Text style={[typography['body-m'], { color: colors['ink-muted'] }]}>
-          {mode === 'sign-in' ? t.signIn.signInLead : t.signIn.signUpLead}
-        </Text>
+        {mode === 'sign-up' && (
+          <Text style={[typography['body-m'], { color: colors['ink-muted'] }]}>{t.signIn.signUpLead}</Text>
+        )}
 
         <View style={{ marginTop: spacing['space-6'] }}>
           <CredentialFields
@@ -179,5 +179,5 @@ export default function SignIn() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  content: { paddingBottom: 48, gap: 8 },
+  content: { paddingBottom: 64, gap: 8 },
 });

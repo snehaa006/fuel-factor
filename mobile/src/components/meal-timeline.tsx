@@ -70,13 +70,22 @@ export function MealTimeline({ slots, onPressSlot, testID }: MealTimelineProps) 
                     {Math.round(slot.carbs_g)} g
                   </Text>
                 )}
+                {/* Empty is just empty: the name and a way in, no line saying so. */}
+                {!slot.logged && (
+                  <Text
+                    accessibilityElementsHidden
+                    importantForAccessibility="no"
+                    style={[typography['heading-m'], { color: colors['ink-faint'] }]}
+                  >
+                    +
+                  </Text>
+                )}
               </View>
-              <Text
-                numberOfLines={2}
-                style={[typography['body-s'], { color: colors['ink-muted'] }]}
-              >
-                {names || t.timeline.nothingLogged}
-              </Text>
+              {names !== '' && (
+                <Text numberOfLines={2} style={[typography['body-s'], { color: colors['ink-muted'] }]}>
+                  {names}
+                </Text>
+              )}
             </View>
           </Pressable>
         );
@@ -88,7 +97,7 @@ export function MealTimeline({ slots, onPressSlot, testID }: MealTimelineProps) 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 12 },
   rail: { alignItems: 'center', width: 20 },
-  node: { width: 16, height: 16, borderRadius: 999, borderWidth: 2, marginTop: 14 },
+  node: { width: 16, height: 16, borderRadius: 999, borderWidth: 2, marginTop: 16 },
   line: { width: 2, flex: 1, marginTop: 4, minHeight: 12 },
   card: { flex: 1, gap: 2 },
   cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },

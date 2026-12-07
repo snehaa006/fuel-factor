@@ -160,7 +160,7 @@ function Round({
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         <Pressable onPress={onBack} accessibilityRole="button" testID="all-back">
           <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.common.back}</Text>
         </Pressable>
@@ -172,7 +172,7 @@ function Round({
         </Text>
         <Text style={[typography['display-l'], { color: colors.ink }]}>{t.recall.allThreeDays}</Text>
         <Text style={[typography['body-m'], { color: colors['ink-muted'] }]}>
-          {t.recall.oneSitting}           {t.recall.dayChoice}
+          {t.recall.oneSitting} {t.recall.dayChoice}
         </Text>
 
         {/* Three tabs rather than three stacked forms. The instrument is five
@@ -323,7 +323,7 @@ function Round({
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
   tabs: { flexDirection: 'row' },
   tab: { flex: 1, alignItems: 'center', borderWidth: 1, gap: 2 },
 });

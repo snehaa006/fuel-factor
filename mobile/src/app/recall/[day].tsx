@@ -119,7 +119,7 @@ function Form({
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.surface }]}>
-      <ScrollView contentContainerStyle={[styles.content, { padding: spacing['space-4'] }]}>
+      <ScrollView contentContainerStyle={[{ paddingHorizontal: spacing['space-4'], paddingTop: spacing['space-4'] }, styles.content]}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" testID="day-back">
           <Text style={[typography.label, { color: colors['ink-muted'] }]}>{t.common.back}</Text>
         </Pressable>
@@ -133,7 +133,7 @@ function Form({
           {t.recall.day(positionInRound(dayNumber))}
         </Text>
         <Text style={[typography['body-m'], { color: colors['ink-muted'] }]}>
-          {t.recall.tellUs} {t.recall.dayChoice}
+          {t.recall.dayChoice}
         </Text>
 
         <View style={{ marginTop: spacing['space-8'] }}>
@@ -321,7 +321,7 @@ function Micronutrients({ nutrition }: { nutrition: RecallNutrition }) {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   centre: { alignItems: 'center', justifyContent: 'center' },
-  content: { paddingBottom: 48 },
+  content: { paddingBottom: 64 },
   macro: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   name: { flexShrink: 1, paddingRight: 12 },
   figure: { alignItems: 'flex-end' },

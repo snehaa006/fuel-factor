@@ -18,7 +18,7 @@ describe('dayCue', () => {
   });
 
   it('counts the slots part way through', () => {
-    expect(dayCue(3, 6).message).toBe('3 of 6 slots logged today.');
+    expect(dayCue(3, 6).message).toBe('3 of 6 meals logged today.');
   });
 
   it('celebrates a full day', () => {
