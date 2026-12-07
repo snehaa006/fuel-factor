@@ -16,13 +16,17 @@ flag, profile or script can produce a build that draws from sample data.
 | **Confirmation page**, Vercel `fuel-factor` | Where the sign-up email lands. Static, one file |
 | **Supabase** `nprvrlpkdrgckzceyryc` | All 31 of the repo's migrations and every seed through `0026` (parental consent and the rocket race, the food composition table with seed `0026`, and the training calendar all applied 5 December); all four weeks, badges, the food database; the pitch's demo squad, Jakarta Youth Football (see `supabase/README.md`) |
 
-Both phone channels were last published on **5 December 2026 from
-`820f665` on `main`**: **the training calendar with meal reminders, and the
-food composition table with micronutrients** (steps 34 and 35), on top of
-everything below. EAS records the commit as `4cb6e2e`: the same code, which
-reached `main` re-authored as `820f665`. The web app and the Expo Go route
-on Vercel follow `main`, so they carry it too. Checked: all four
+Both phone channels were last published on **7 December 2026 from
+`dd11450` on `main`**: **the eye that shows the password on both sign-ins**
+(step 36), on top of everything below. The web app and the Expo Go route on
+Vercel follow `main`, so they carry it too. Checked: all four
 channel/platform pairs serve these update ids.
+
+Before that, both were published on 5 December 2026 from `820f665` on
+`main`: **the training calendar with meal reminders, and the food
+composition table with micronutrients** (steps 34 and 35). EAS records that
+commit as `4cb6e2e`: the same code, which reached `main` re-authored as
+`820f665`.
 
 Before that, both were published on 5 December 2026 from
 `3044025` on `main`: **parental consent in the app (UU PDP 2022), the
@@ -46,8 +50,8 @@ Checked: all four channel/platform pairs serve these update ids.
 
 | Channel | Update group | Previous group, to roll back to |
 |---|---|---|
-| `preview` | `09dc69f7-15cb-4eff-8a21-1f3f9d0fab58` | `061285ee-7f4e-4505-b644-82821364aa16`, then `8cce438a-c2ca-4267-a209-07a577aba9ae` |
-| `share` | `01e3e32e-ea3b-4ae3-9286-84cf5bc7dc57` | `c67a6633-cb9e-4c12-8594-5274d105adac`, then `526370c1-3870-411f-87c0-c64b06fc6d9c` |
+| `preview` | `046b659b-7016-4f12-9fd9-e6d71cf4f8d3` | `09dc69f7-15cb-4eff-8a21-1f3f9d0fab58`, then `061285ee-7f4e-4505-b644-82821364aa16` |
+| `share` | `19055e61-a4b9-42b8-a8e1-5102f62246ab` | `01e3e32e-ea3b-4ae3-9286-84cf5bc7dc57`, then `c67a6633-cb9e-4c12-8594-5274d105adac` |
 
 **Rolling back the phones does not roll back the database.** An older bundle
 cannot record a parent's consent, so on the database as it is now it cannot

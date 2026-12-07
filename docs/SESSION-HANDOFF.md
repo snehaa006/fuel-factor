@@ -1170,7 +1170,9 @@ draw it). Tap it and the password shows, still editable; the eye is struck
 through and reads "Hide password" ("Sembunyikan kata sandi"); tap again to
 hide it. It starts hidden every time the screen opens and nothing is saved.
 Drawn with `react-native-svg` like the app's other icons, so it needs no new
-APK: it reaches the phones as an ordinary update.
+APK: it reaches the phones as an ordinary update. **Live the same day:** on
+`main` as `dd11450`, in the web app, and on both phone channels (update
+groups `046b659b` and `19055e61`).
 
 **1727 tests pass.**
 
