@@ -16,11 +16,17 @@ flag, profile or script can produce a build that draws from sample data.
 | **Confirmation page**, Vercel `fuel-factor` | Where the sign-up email lands. Static, one file |
 | **Supabase** `nprvrlpkdrgckzceyryc` | All 31 of the repo's migrations and every seed through `0026` (parental consent and the rocket race, the food composition table with seed `0026`, and the training calendar all applied 5 December); all four weeks, badges, the food database; the pitch's demo squad, Jakarta Youth Football (see `supabase/README.md`) |
 
-Both phone channels were last published on **7 December 2026 from
-`dd11450` on `main`**: **the eye that shows the password on both sign-ins**
-(step 36), on top of everything below. The web app and the Expo Go route on
-Vercel follow `main`, so they carry it too. Checked: all four
-channel/platform pairs serve these update ids.
+Both phone channels were last published on **8 December 2026 from
+`c2a001e` on `main`**: **the cleaner UI**: less text on every athlete and
+coach screen, shorter copy in English and Bahasa, extras behind a tap, the
+date chip in the corner, and the coach's athlete card opening fuel gaps. No
+database change. The web app and the Expo Go route on Vercel follow `main`,
+so they carry it too. Checked: all four channel/platform pairs serve these
+update ids, and the web build serves the new copy.
+
+Before that, both were published on 7 December 2026 from `dd11450` on
+`main`: **the eye that shows the password on both sign-ins** (step 36), on
+top of everything below.
 
 Before that, both were published on 5 December 2026 from `820f665` on
 `main`: **the training calendar with meal reminders, and the food
@@ -50,8 +56,11 @@ Checked: all four channel/platform pairs serve these update ids.
 
 | Channel | Update group | Previous group, to roll back to |
 |---|---|---|
-| `preview` | `046b659b-7016-4f12-9fd9-e6d71cf4f8d3` | `09dc69f7-15cb-4eff-8a21-1f3f9d0fab58`, then `061285ee-7f4e-4505-b644-82821364aa16` |
-| `share` | `19055e61-a4b9-42b8-a8e1-5102f62246ab` | `01e3e32e-ea3b-4ae3-9286-84cf5bc7dc57`, then `c67a6633-cb9e-4c12-8594-5274d105adac` |
+| `preview` | `38d429cd-c077-44eb-8e67-d7c72cd0df97` | `046b659b-7016-4f12-9fd9-e6d71cf4f8d3`, then `09dc69f7-15cb-4eff-8a21-1f3f9d0fab58` |
+| `share` | `5acc97a3-acd2-49f6-bb77-74e3f99fd412` | `19055e61-a4b9-42b8-a8e1-5102f62246ab`, then `01e3e32e-ea3b-4ae3-9286-84cf5bc7dc57` |
+
+Rolling back to `046b659b` / `19055e61` brings back the wordier screens and
+nothing else: the cleaner UI changed no data.
 
 **Rolling back the phones does not roll back the database.** An older bundle
 cannot record a parent's consent, so on the database as it is now it cannot
