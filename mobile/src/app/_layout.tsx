@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { GuardianWatch } from '@/components/guardian-gate';
 import { TimeMachine } from '@/components/time-machine';
 import { restoreSimulatedDate, useSimulatedDate } from '@/lib/clock';
+import { showAsPhone } from '@/lib/phone-frame';
 import { restorePreferences } from '@/lib/preferences';
 import { useTheme } from '@/theme';
 import { fontAssets } from '@/theme/fonts';
@@ -29,6 +30,14 @@ export default function RootLayout() {
     if (clockReady) return;
     Promise.all([restoreSimulatedDate(), restorePreferences()]).finally(() => setClockReady(true));
   }, [clockReady]);
+
+  // On a laptop's browser the screens sit in a phone-sized frame rather than
+  // stretching across the window; on a phone this does nothing.
+  const { colors } = theme;
+  const backdrop = theme.name === 'dark' ? colors['surface-sunken'] : colors['langit-tint'];
+  useEffect(() => {
+    showAsPhone(backdrop, colors.hairline);
+  }, [backdrop, colors.hairline]);
 
   const ready = (fontsLoaded || fontError) && clockReady;
 
